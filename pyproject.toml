@@ -1,0 +1,14 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sql"
+version = "0.1.0"
+description = "股权穿透查询工具 - 通过SQL递归查询目标公司的股东信息，最多穿透6层，生成树状结构"
+readme = "README_equity_penetration.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pymysql>=1.1.0",
+    "openpyxl>=3.1.0",
+]

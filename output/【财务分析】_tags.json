@@ -1,0 +1,1198 @@
+{
+  "6.1 财务基础分析": {
+    "sheet_name": "6.1 财务基础分析",
+    "tags": [
+      {
+        "tag_name": "一般企业利润表(新准则产品表)",
+        "tables": [
+          "TQ_FIN_PROINCSTATEMENTNEW",
+          "TQ_COMP_INFO"
+        ],
+        "logic": "1.查询“机构资料表（TQ_COMP_INFO）”，COMPNAME=用户入参公司名称，且ISVALID（是否有效）=1\n若查得数据，获取COMPCODE（机构内码）\n2.通过COMPCODE（机构内码）查询“一般企业利润表（TQ_FIN_PROINCSTATEMENTNEW）”，筛选条件如下：\n（1）取近3年的年报以及最新一期半年报数据：\n- 情况一：若现在是第N年4-7月份，则REPORTYEAR（会计年度）取第N-1年、N-2年、N-3年、N-4年，REPORTDATETYPE（报告期类型）=4=年报(累计)；若取不到N-1年的年报，则取值同情况三；\n- 情况二：若现在是第N年8月份及以后，则REPORTYEAR（会计年度）取第N-1年、N-2年、N-3年、N-4年，REPORTDATETYPE（报告期类型）=4=年报(累计)，及第N年的半年报，即REPORTYEAR（会计年度）=N，REPORTDATETYPE（报告期类型）=2=中报(累计)；\n- 情况三：若现在是第N年1-3月份，则REPORTYEAR（会计年度）取第N-2年、N-3年、N-4年、N-5年，REPORTDATETYPE（报告期类型）=4=年报(累计)，及第N-1年的半年报，即REPORTYEAR（会计年度）=N-1，REPORTDATETYPE（报告期类型）=2=中报(累计)；\n（2）ISVALID=1；\n（3）REPORTTYPE=3（合并期末_调整）；\n3. 若筛选后同一会计年度同一报告类型仍存在多条数据，若CURRENCY有CNY先取CURRENCY为CNY的，若CURRENCY相同（均为CNY或USD），则取ENTRYDATE（录入日期）&ENTRYTIME（录入时间）最新的一条；\n4.根据以上筛选条件，取利润表字段，字段单位为“元”或“%”，字段映射见L列；\n5.缺失值处理，若字段为空或null，则取值留空；计算值（标绿标黄），存在分母为0的情况，改字段留空不计算；",
+        "fields": [
+          {
+            "field_name": "公司名称",
+            "field_logic": "COMPNAME=用户入参公司名称",
+            "table_source": "-"
+          },
+          {
+            "field_name": "机构内码",
+            "field_logic": "COMPCODE（机构内码）",
+            "table_source": "TQ_COMP_INFO"
+          },
+          {
+            "field_name": "会计年度",
+            "field_logic": "REPORTYEAR（会计年度）",
+            "table_source": "TQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "报告期类型",
+            "field_logic": "REPORTDATETYPE（报告期类型）",
+            "table_source": "TQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "币种",
+            "field_logic": "CUR",
+            "table_source": "TQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "营业收入",
+            "field_logic": "BIZINCO（营业收入）",
+            "table_source": "TQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "研发费用",
+            "field_logic": "EVEEXPE（研发费用）",
+            "table_source": "TQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "销售费用",
+            "field_logic": "SALESEXPE（销售费用）",
+            "table_source": "TQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "管理费用",
+            "field_logic": "MANAEXPE（管理费用）",
+            "table_source": "TQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "财务费用",
+            "field_logic": "FINEXPE（财务费用）",
+            "table_source": "TQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "期间费用合计",
+            "field_logic": "期间费用合计=DEVEEXPE（研发费用）+SALESEXPE（销售费用）+MANAEXPE（管理费用）+FINEXPE（财务费用）",
+            "table_source": "TQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "期间费用合计同比",
+            "field_logic": "期间费用合计同比=[(本年期末期间费用合计-上一年度期末期间费用合计)/上一年度期末期间费用合计]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "期间费用率",
+            "field_logic": "期间费用率=(期间费用合计/营业总收入)*100%\n单位为%\n营业总收入=BIZTOTINCO（营业总收入）",
+            "table_source": "TQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "期间费用率同比",
+            "field_logic": "期间费用率同比=[(本年期末期间费用率-上一年度期末期间费用率)/上一年度期末期间费用率]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "净利润",
+            "field_logic": "NETPROFIT（净利润）",
+            "table_source": "TQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "净利润同比",
+            "field_logic": "净利润同比=[(本年期末净利润-上一年度期末净利润)/上一年度期末净利润]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "营业毛利率",
+            "field_logic": "营业毛利率=[(营业总收入-营业成本)/营业总收入]*100%\n单位为%\n营业收入=BIZINCO（营业收入）\n营业总收入=BIZTOTINCO（营业总收入）",
+            "table_source": "TQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "营业毛利率同比",
+            "field_logic": "营业毛利率同比=[(本年期末营业毛利率-上一年度期末营业毛利率)/上一年度期末营业毛利率]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "营业总收入",
+            "field_logic": "BIZTOTINCO（营业总收入）",
+            "table_source": "TQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "营业总收入同比",
+            "field_logic": "营业总收入同比=[(本年期末营业总收入-上一年度期末营业总收入)/上一年度期末营业总收入]*100%\n单位为%，中报（半年报）不参与计算\n营业总收入=BIZTOTINCO（营业总收入）",
+            "table_source": "TQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "营业成本",
+            "field_logic": "BIZCOST（营业成本）",
+            "table_source": "TQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "利息支出",
+            "field_logic": "INTEEXPE（利息支出）",
+            "table_source": "TQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "手续费及佣金支出",
+            "field_logic": "POUNEXPE（手续费及佣金支出）",
+            "table_source": "TQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "退保金",
+            "field_logic": "SURRGOLD（退保金）",
+            "table_source": "TQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "赔付支出净额",
+            "field_logic": "COMPNETEXPE（赔付支出净额）",
+            "table_source": "TQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "提取保险合同准备金净额",
+            "field_logic": "CONTRESS（提取保险合同准备金净额）",
+            "table_source": "TQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "保单红利支出",
+            "field_logic": "POLIDIVIEXPE（保单红利支出）",
+            "table_source": "TQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "分保费用",
+            "field_logic": "REINEXPE（分保费用）",
+            "table_source": "TQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "税金及附加",
+            "field_logic": "BIZTAX（税金及附加）",
+            "table_source": "TQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "其他收益",
+            "field_logic": "OTHERINCO（其他收益）",
+            "table_source": "TQ_FIN_PROINCSTATEMENTNEW"
+          }
+        ]
+      },
+      {
+        "tag_name": "衍生财务指标（产品表）",
+        "tables": [
+          "TQ_FIN_PROINDICDATA",
+          "TQ_COMP_INFO"
+        ],
+        "logic": "1.查询“机构资料表（TQ_COMP_INFO）”，COMPNAME=用户入参公司名称，且ISVALID（是否有效）=1\n若查得数据，获取COMPCODE（机构内码）\n2.通过COMPCODE（机构内码）查询“衍生财务指标（TQ_FIN_PROINDICDATA）”，筛选条件如下：\n（1）取近3年的年报以及最新一期半年报数据：\n- 情况一：若现在是第N年4-7月份，则REPORTYEAR（会计年度）取第N-1年、N-2年、N-3年、N-4年，REPORTDATETYPE（报告期类型）=4=年报(累计)；若取不到N-1年的年报，则取值同情况三；\n- 情况二：若现在是第N年8月份及以后，则REPORTYEAR（会计年度）取第N-1年、N-2年、N-3年、N-4年，REPORTDATETYPE（报告期类型）=4=年报(累计)，及第N年的半年报，即REPORTYEAR（会计年度）=N，REPORTDATETYPE（报告期类型）=2=中报(累计)；\n- 情况三：若现在是第N年1-3月份，则REPORTYEAR（会计年度）取第N-2年、N-3年、N-4年、N-5年，REPORTDATETYPE（报告期类型）=4=年报(累计)，及第N-1年的半年报，即REPORTYEAR（会计年度）=N-1，REPORTDATETYPE（报告期类型）=2=中报(累计)；\n（2）ISVALID=1；\n（3）REPORTTYPE=3（合并期末_调整）；\n3. 若筛选后同一会计年度同一报告类型仍存在多条数据，若CURRENCY有CNY先取CURRENCY为CNY的，若CURRENCY相同（均为CNY或USD），则取ENTRYDATE（录入日期）&ENTRYTIME（录入时间）最新的一条；\n4.根据以上筛选条件，取衍生字段，字段单位为“元”或“%”，字段映射见L列；\n5.缺失值处理，若字段为空或null，则取值留空；计算值（标绿标黄），存在分母为0的情况，改字段留空不计算；",
+        "fields": [
+          {
+            "field_name": "EBITDA",
+            "field_logic": "EBITDA（息税折旧摊销前利润）",
+            "table_source": "TQ_FIN_PROINDICDATA"
+          },
+          {
+            "field_name": "EBITDA同比",
+            "field_logic": "EBITDA同比=[(本年期末EBITDA-上一年度期末EBITDA)/上一年度期末EBITDA]*100%\n单位为%，中报（半年报）不参与计算\nEBITDA=EBITDA（息税折旧摊销前利润）",
+            "table_source": "TQ_FIN_PROINDICDATA"
+          },
+          {
+            "field_name": "EBIT",
+            "field_logic": "EBIT（息税前利润）",
+            "table_source": "TQ_FIN_PROINDICDATA"
+          },
+          {
+            "field_name": "EBIT同比",
+            "field_logic": "EBIT同比=[(本年期末EBIT-上一年度期末EBIT)/上一年度期末EBIT]*100%\n单位为%，中报（半年报）不参与计算\nEBIT=EBIT（息税前利润）",
+            "table_source": "TQ_FIN_PROINDICDATA"
+          },
+          {
+            "field_name": "EBIT利润率",
+            "field_logic": "EBITMARGIN（息税前利润率）",
+            "table_source": "TQ_FIN_PROINDICDATA"
+          },
+          {
+            "field_name": "EBIT利润率同比",
+            "field_logic": "EBIT利润率同比=[(本年期末EBIT利润率-上一年度期末EBIT利润率)/上一年度期末EBIT利润率]*100%\n单位为%，中报（半年报）不参与计算\nEBIT利润率=EBITMARGIN（息税前利润率）",
+            "table_source": "TQ_FIN_PROINDICDATA"
+          },
+          {
+            "field_name": "总资产收益率",
+            "field_logic": "ROA（总资产报酬率）",
+            "table_source": "TQ_FIN_PROINDICDATA"
+          },
+          {
+            "field_name": "总资产收益率同比",
+            "field_logic": "总资产收益率同比=[(本年期末总资产收益率-上一年度期末总资产收益率)/上一年度期末总资产收益率]*100%\n单位为%，中报（半年报）不参与计算\n总资产收益率=ROA（总资产报酬率）",
+            "table_source": "TQ_FIN_PROINDICDATA"
+          }
+        ]
+      },
+      {
+        "tag_name": "公告目录文件表",
+        "tables": [
+          "TQ_COMP_INFO",
+          "TQ_SK_ANNOUNCEMT",
+          "TQ_OA_ANNTFILE"
+        ],
+        "logic": "（1）查询企业是否上市\n用户入参公司名称，通过公司名称查询公司是否上市\n查询“机构资料表（TQ_COMP_INFO）”，COMPNAME=用户入参公司名称，且ISVALID（是否有效）=1\n若查得数据，获取COMPCODE（机构内码）&ISLIST（是否上市）\n若ISLIST=1，则公司为上市公司，需要查询股票年报\n若未查到或ISLIST=0，则公司为非上市公司，需要尝试查询债券年报\n（2）股票公告获取\n若ISLIST=1，则公司为上市公司，需要查询股票年报\n通过COMPCODE（机构内码）查询“公告信息(TQ_SK_ANNOUNCEMT)”，ANNTYPE（全文类型）=008（年报） or 021（半年报），且ISVALID（是否有效）=1，取DECLAREDATE（公告日期）取近3年的（N-1、N-2、N-3，参考取数的三种情况）+最近1年的半年报，若存在多条取ENTRYDATE（录入日期）&ENTRYTIME（录入时间）最新的一条\n获取ANNOUNCEMTID（公告ID）\n关联查询“公告目录文件表（TQ_OA_ANNTFILE）”的RELAID（对应编码）字段\n通过ANNOUNCEMTID（公告ID）=RELAID（对应编码）且ISVALID=1，获取对应的FILELINK（路径相对目录）\n下载或调用附件：使用域名链接获取公告原文：https：//hwfile.finchina.com/MRGG/拼接【TQ_OA_ANNTFILE公告目录文件表】中的【FILELINK路径】\n样例：https://hwfile.finchina.com/MRGG/ZJHSBG/2025/2025-10/2025-10-21/11522006.pdf\n(PS：TQ_OA_ANNTFILE表中的FILELINK\"\\\"需要替换为\"/\")\n（3）债券公告获取\n若未查到或ISLIST=0，则公司为非上市公司，需要尝试查询债券年报\n查询“债券当事人（TQ_BD_PARTY）”，PARTYNAME=用户入参公司名称，且PARTYCODE=25 or 10，且ISVALID（是否有效）=1，获取SECURITYID\n会存在多条SECURITYID，可以都进行获取\n通过SECURITYID关联“债券公告新分类表（TQ_BD_NEWANNTTYPE）”，TYPESC=104004（年报）or 104003（中报），且ISVALID=1，去DECLAREDATE（公告日期）取近3年的（N-1、N-2、N-3）+最近1年的中报，若存在多条取ENTRYDATE（录入日期）&ENTRYTIME（录入时间）最新的一条\n获取ANNOUNCEMTID（公告分类编码）\n关联查询“公告目录文件表（ODS_TQ_OA_ANNTFILE_FCDB）”的RELAID（对应编码）字段\n通过ANNOUNCEMTID（公告分类编码）=RELAID（对应编码）且ISVALID=1，获取对应的FILELINK（路径相对目录）\n下载或调用附件：使用域名链接获取公告原文：https：//hwfile.finchina.com/MRGG/拼接【TQ_OA_ANNTFILE公告目录文件表】中的【FILELINK路径】\n样例：https://hwfile.finchina.com/MRGG/ZJHSBG/2025/2025-10/2025-10-21/11522006.pdf(PS：TQ_OA_ANNTFILE表中的FILELINK\"\\\"需要替换为\"/\")",
+        "fields": [
+          {
+            "field_name": "非经常性损益调整项",
+            "field_logic": "关联年报，年报获取逻辑也可以参考详见【评级立项报告项目】标签取数逻辑 for 测试 \n解析取非经常性损益项目的“合计”值+“减：所得税影响额”值+“减：少数股东权益影响额”，三项求和=非经常性损益调整项\n需要近3年年报+最新一期中报，参考取数的三种情况\n注意：“减：少数股东权益影响额”可能还有别的名称，如“少数股东权益影响额”、“少数股东权益影响额（税后）”",
+            "table_source": "-"
+          }
+        ]
+      },
+      {
+        "tag_name": "跨表计算",
+        "tables": [
+          "跨表计算"
+        ],
+        "logic": "跨表计算\n缺失值处理，若字段为空或null，则取值留空；计算值（标绿标黄），存在分母为0的情况，改字段留空不计算；",
+        "fields": [
+          {
+            "field_name": "经营性业务利润",
+            "field_logic": "经营性业务利润=BIZTOTINCO（营业总收入）-BIZCOST（营业成本）-INTEEXPE（利息支出）-POUNEXPE（手续费及佣金支出）-SURRGOLD（退保金）-COMPNETEXPE（赔付支出净额）-CONTRESS（提取保险合同准备 \n金净额）-POLIDIVIEXPE（保单红利支出）-REINEXPE（分保费用）-BIZTAX（税金及附加）-期间费用合计+OTHERINCO（其他收益）-非经常性损益调整项",
+            "table_source": ""
+          },
+          {
+            "field_name": "经营性业务利润同比",
+            "field_logic": "经营性业务利润同比=[(本年期末经营性业务利润-上一年度期末经营性业务利润)/上一年度期末经营性业务利润]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": ""
+          }
+        ]
+      },
+      {
+        "tag_name": "一般企业资产负债表(新准则产品表)",
+        "tables": [
+          "TQ_FIN_PROBALSHEETNEW",
+          "TQ_COMP_INFO"
+        ],
+        "logic": "1.查询“机构资料表（TQ_COMP_INFO）”，COMPNAME=用户入参公司名称，且ISVALID（是否有效）=1\n若查得数据，获取COMPCODE（机构内码）\n2.通过COMPCODE（机构内码）查询“一般企业资产负债表（TQ_FIN_PROBALSHEETNEW）”，筛选条件如下：\n（1）取近3年的年报以及最新一期半年报数据：\n- 情况一：若现在是第N年4-7月份，则REPORTYEAR（会计年度）取第N-1年、N-2年、N-3年、N-4年，REPORTDATETYPE（报告期类型）=4=年报(累计)；若取不到N-1年的年报，则取值同情况三；\n- 情况二：若现在是第N年8月份及以后，则REPORTYEAR（会计年度）取第N-1年、N-2年、N-3年、N-4年，REPORTDATETYPE（报告期类型）=4=年报(累计)，及第N年的半年报，即REPORTYEAR（会计年度）=N，REPORTDATETYPE（报告期类型）=2=中报(累计)；\n- 情况三：若现在是第N年1-3月份，则REPORTYEAR（会计年度）取第N-2年、N-3年、N-4年、N-5年，REPORTDATETYPE（报告期类型）=4=年报(累计)，及第N-1年的半年报，即REPORTYEAR（会计年度）=N-1，REPORTDATETYPE（报告期类型）=2=中报(累计)；\n（2）ISVALID=1；\n（3）REPORTTYPE=3（合并期末_调整）；\n3. 若筛选后同一会计年度同一报告类型仍存在多条数据，若CURRENCY有CNY先取CURRENCY为CNY的，若CURRENCY相同（均为CNY或USD），则取ENTRYDATE（录入日期）&ENTRYTIME（录入时间）最新的一条；\n4.根据以上筛选条件，取资产负债表字段，字段单位为“元”或“%”或“次”或“天”，字段映射见L列；\n5.缺失值处理，若字段为空或null，则取值留空；计算值（标绿标黄），存在分母为0的情况，改字段留空不计算；",
+        "fields": [
+          {
+            "field_name": "公司名称",
+            "field_logic": "COMPNAME=用户入参公司名称",
+            "table_source": "-"
+          },
+          {
+            "field_name": "机构内码",
+            "field_logic": "COMPCODE（机构内码）",
+            "table_source": "TQ_COMP_INFO"
+          },
+          {
+            "field_name": "会计年度",
+            "field_logic": "REPORTYEAR（会计年度）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "报告期类型",
+            "field_logic": "REPORTDATETYPE（报告期类型）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "币种",
+            "field_logic": "CUR",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "货币资金",
+            "field_logic": "CURFDS（货币资金）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "货币资金同比",
+            "field_logic": "货币资金同比=[(本年期末货币资金-上一年度期末货币资金)/上一年度期末货币资金]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "货币资金占总资产比例",
+            "field_logic": "货币资金占总资产比例=(货币资金/总资产)*100%\n单位为%",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "应收账款净额",
+            "field_logic": "ACCORECE（应收账款）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "应收账款净额同比",
+            "field_logic": "应收账款净额同比=[(本年期末应收账款净额-上一年度期末应收账款净额)/上一年度期末应收账款净额]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "应收账款净额占总资产比例",
+            "field_logic": "应收账款净额占总资产比例=(应收账款净额/总资产)*100%\n单位为%",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "其他应收款",
+            "field_logic": "OTHERRECETOT（其他应收款合计）\n若为空，取OTHERRECE（其他应收款）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "其他应收款同比",
+            "field_logic": "其他应收款同比=[(本年期末其他应收款-上一年度期末其他应收款)/上一年度期末其他应收款]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "其他应收款占总资产比例",
+            "field_logic": "其他应收款占总资产比例=(其他应收款/总资产)*100%\n单位为%",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "存货净额",
+            "field_logic": "INVE（存货净额）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "存货净额同比",
+            "field_logic": "存货净额同比=[(本年期末存货净额-上一年度期末存货净额)/上一年度期末存货净额]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "存货净额占总资产比例",
+            "field_logic": "存货净额占总资产比例=(存货净额/总资产)*100%\n单位为%",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "存货周转率",
+            "field_logic": "存货周转率=(营业成本/存货平均净额)\n营业成本=BIZCOST（营业成本）\n存货平均净额=(本年期末存货净额+上一年度期末存货净额)/2\n存货净额=INVE（存货净额）\n单位为次",
+            "table_source": "TQ_FIN_PROBALSHEETNEW\nTQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "存货周转率同比",
+            "field_logic": "存货周转率同比=[(本年期末存货周转率-上一年度期末存货周转率)/上一年度期末存货周转率]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW\nTQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "存货周转天数",
+            "field_logic": "存货周转天数=360/存货周转率\n单位为天",
+            "table_source": "TQ_FIN_PROBALSHEETNEW\nTQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "存货周转天数同比",
+            "field_logic": "存货周转天数同比=[(本年期末存货周转天数-上一年度期末存货周转天数)/上一年度期末存货周转天数]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW\nTQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "应收款项融资",
+            "field_logic": "RECFINANC（应收款项融资）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "应收款项融资同比",
+            "field_logic": "应收款项融资同比=[(本年期末应收款项融资-上一年度期末应收款项融资)/上一年度期末应收款项融资]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "应收款项融资占总资产比例",
+            "field_logic": "应收款项融资占总资产比例=(应收款项融资/总资产)*100%\n单位为%",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "应收账款周转率",
+            "field_logic": "应收账款周转率=(营业总收入/应收账款平均净额+应收款项融资调整项平均净额)\n营业总收入=BIZTOTINCO（营业总收入）\n应收账款平均净额=(本年期末应收账款净额+上一年度期末应收账款净额)/2\n应收账款净额=ACCORECE（应收账款）\n应收款项融资调整项平均净额=(本年期末应收款项融资+上一年度期末应收款项融资)/2\n应收款项融资=RECFINANC（应收款项融资）\n单位为次",
+            "table_source": "TQ_FIN_PROBALSHEETNEW\nTQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "应收账款周转率同比",
+            "field_logic": "应收账款周转率同比=[(本年期末应收账款周转率-上一年度应收账款存货周转率)/上一年度期末应收账款周转率]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW\nTQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "应收账款周转天数",
+            "field_logic": "应收账款周转天数=360/应收账款周转率\n单位为天",
+            "table_source": "TQ_FIN_PROBALSHEETNEW\nTQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "应收账款周转天数同比",
+            "field_logic": "应收账款周转天数同比=[(本年期末应收账款周转天数-上一年度期末应收账款周转天数)/上一年度期末应收账款周转天数]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW\nTQ_FIN_PROINCSTATEMENTNEW"
+          },
+          {
+            "field_name": "其他流动资产",
+            "field_logic": "OTHERCURRASSE（其他流动资产）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "其他流动资产同比",
+            "field_logic": "其他流动资产同比=[(本年期末其他流动资产-上一年度期末其他流动资产)/上一年度期末其他流动资产]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "其他流动资产占总资产比例",
+            "field_logic": "其他流动资产占总资产比例=(其他流动资产/总资产)*100%\n单位为%",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "流动资产",
+            "field_logic": "TOTCURRASSET（流动资产合计）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "流动资产同比",
+            "field_logic": "流动资产同比=[(本年期末流动资产-上一年度期末流动资产)/上一年度期末流动资产]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "流动资产占总资产比例",
+            "field_logic": "流动资产占总资产比例=(流动资产/总资产)*100%\n单位为%",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "长期股权投资",
+            "field_logic": "EQUIINVE（长期股权投资）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "长期股权投资同比",
+            "field_logic": "长期股权投资同比=[(本年期末长期股权投资-上一年度期末长期股权投资)/上一年度期末长期股权投资]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "长期股权投资占总资产比例",
+            "field_logic": "长期股权投资占总资产比例=(长期股权投资/总资产)*100%\n单位为%",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "固定资产",
+            "field_logic": "FIXEDASSENET（固定资产净额）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "固定资产同比",
+            "field_logic": "固定资产同比=[(本年期末固定资产-上一年度期末固定资产)/上一年度期末固定资产]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "固定资产占总资产比例",
+            "field_logic": "固定资产占总资产比例=(固定资产/总资产)*100%\n单位为%",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "在建工程",
+            "field_logic": "CONSPROGTOT（在建工程合计）\n若为空，取CONSPROG（在建工程）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "在建工程同比",
+            "field_logic": "在建工程同比=[(本年期末在建工程-上一年度期末在建工程)/上一年度期末在建工程]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "在建工程占总资产比例",
+            "field_logic": "在建工程占总资产比例=(在建工程/总资产)*100%\n单位为%",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "使用权资产",
+            "field_logic": "RUSEASSETS（使用权资产）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "使用权资产同比",
+            "field_logic": "使用权资产同比=[(本年期末使用权资产-上一年度期末使用权资产)/上一年度期末使用权资产]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "使用权资产占总资产比例",
+            "field_logic": "使用权资产占总资产比例=(使用权资产/总资产)*100%\n单位为%",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "其他非流动资产",
+            "field_logic": "OTHERNONCASSE（其他非流动资产）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "其他非流动资产同比",
+            "field_logic": "其他非流动资产同比=[(本年期末其他非流动资产-上一年度期末其他非流动资产)/上一年度期末其他非流动资产]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "其他非流动资产占总资产比例",
+            "field_logic": "其他非流动资产占总资产比例=(其他非流动资产/总资产)*100%\n单位为%",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "总资产",
+            "field_logic": "TOTASSET（资产总计）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "总资产同比",
+            "field_logic": "总资产同比=[(本年期末总资产-上一年度期末总资产)/上一年度期末总资产]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "实收资本",
+            "field_logic": "PAIDINCAPI（实收资本(或股本)）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "实收资本同比",
+            "field_logic": "实收资本同比=[(本年期末实收资本-上一年度期末实收资本)/上一年度期末实收资本]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "实收资本占总资产比例",
+            "field_logic": "实收资本占总资产比例=(实收资本/总资产)*100%\n单位为%",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "未分配利润",
+            "field_logic": "UNDIPROF（未分配利润）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "未分配利润同比",
+            "field_logic": "未分配利润同比=[(本年期末未分配利润-上一年度期末未分配利润)/上一年度期末未分配利润]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "未分配利润占总资产比例",
+            "field_logic": "未分配利润占总资产比例=(未分配利润/总资产)*100%\n单位为%",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "所有者权益",
+            "field_logic": "RIGHAGGR（所有者权益(或股东权益)合计）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "所有者权益同比",
+            "field_logic": "所有者权益同比=[(本年期末所有者权益-上一年度期所有者权益)/上一年度期末所有者权益]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "所有者权益占总资产比例",
+            "field_logic": "所有者权益占总资产比例=(所有者权益/总资产)*100%\n单位为%",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          }
+        ]
+      },
+      {
+        "tag_name": "财务附注-一般增减变动\n附注明细类型：受限资产",
+        "tables": [
+          "TQ_FIN_PRONOTESCOMCHG",
+          "TQ_COMP_INFO"
+        ],
+        "logic": "1.查询“机构资料表（TQ_COMP_INFO）”，COMPNAME=用户入参公司名称，且ISVALID（是否有效）=1\n若查得数据，获取COMPCODE（机构内码）\n2.通过COMPCODE（机构内码）查询“财务附注_一般增减变动（TQ_FIN_PRONOTESCOMCHG）”，筛选条件如下：\n（1）取最新一期年报或半年报（中报）数据：REPORTDATETYPE（报告期类型）=4=年报(累计)或=2=中报(累计)，取REPORTYEAR（会计年度）最新的会计年度；\n（2）ISVALID=1；\n（3）REPORTTYPE=1（合并期末）；\n（4）FNOTESDETTYPE=36=受限资产；\n3. 若筛选后同一会计年度同一报告类型仍存在多条相同，若CURRENCY有CNY先取CURRENCY为CNY的，若CURRENCY相同（均为CNY或USD），则取ENTRYDATE（录入日期）&ENTRYTIME（录入时间）最新的一条；\n4.根据以上筛选条件，取财务附注_一般增减变动表字段，字段单位为“元”或“%”或没有单位，字段映射见L列；\n5.缺失值处理，若字段为空或null，则取值留空；计算值（标绿标黄），存在分母为0的情况，改字段留空不计算；",
+        "fields": [
+          {
+            "field_name": "公司名称",
+            "field_logic": "COMPNAME=用户入参公司名称",
+            "table_source": "-"
+          },
+          {
+            "field_name": "机构内码",
+            "field_logic": "COMPCODE（机构内码）",
+            "table_source": "TQ_COMP_INFO"
+          },
+          {
+            "field_name": "会计年度",
+            "field_logic": "REPORTYEAR（会计年度）",
+            "table_source": "TQ_FIN_PRONOTESCOMCHG"
+          },
+          {
+            "field_name": "报告期类型",
+            "field_logic": "REPORTDATETYPE（报告期类型）",
+            "table_source": "TQ_FIN_PRONOTESCOMCHG"
+          },
+          {
+            "field_name": "币种",
+            "field_logic": "CUR",
+            "table_source": "TQ_FIN_PRONOTESCOMCHG"
+          },
+          {
+            "field_name": "项目名称",
+            "field_logic": "FNOTESPRONAME（项目名称）",
+            "table_source": "TQ_FIN_PRONOTESCOMCHG"
+          },
+          {
+            "field_name": "期末值",
+            "field_logic": "AMTEP（期末值）",
+            "table_source": "TQ_FIN_PRONOTESCOMCHG"
+          },
+          {
+            "field_name": "受限原因",
+            "field_logic": "MEMO（备注）",
+            "table_source": "TQ_FIN_PRONOTESCOMCHG"
+          },
+          {
+            "field_name": "受限资产占总资产比例 (%)",
+            "field_logic": "受限资产占总资产比例 (%)=(受限资产合计/总资产)*100%\n受限资产合计取项目名称为“合计”的期末值\n总资产=TOTASSET（资产总计）\n单位为%",
+            "table_source": "TQ_FIN_PRONOTESCOMCHG\nTQ_FIN_PROBALSHEETNEW"
+          }
+        ]
+      },
+      {
+        "tag_name": "一般企业资产负债表(新准则产品表)",
+        "tables": [
+          "TQ_FIN_PROBALSHEETNEWTQ_COMP_INFO"
+        ],
+        "logic": "1.查询“机构资料表（TQ_COMP_INFO）”，COMPNAME=用户入参公司名称，且ISVALID（是否有效）=1\n若查得数据，获取COMPCODE（机构内码）\n2.通过COMPCODE（机构内码）查询“一般企业资产负债表（TQ_FIN_PROBALSHEETNEW）”，筛选条件如下：\n（1）取近3年的年报以及最新一期半年报数据：\n- 情况一：若现在是第N年4-7月份，则REPORTYEAR（会计年度）取第N-1年、N-2年、N-3年、N-4年，REPORTDATETYPE（报告期类型）=4=年报(累计)；若取不到N-1年的年报，则取值同情况三；\n- 情况二：若现在是第N年8月份及以后，则REPORTYEAR（会计年度）取第N-1年、N-2年、N-3年、N-4年，REPORTDATETYPE（报告期类型）=4=年报(累计)，及第N年的半年报，即REPORTYEAR（会计年度）=N，REPORTDATETYPE（报告期类型）=2=中报(累计)；\n- 情况三：若现在是第N年1-3月份，则REPORTYEAR（会计年度）取第N-2年、N-3年、N-4年、N-5年，REPORTDATETYPE（报告期类型）=4=年报(累计)，及第N-1年的半年报，即REPORTYEAR（会计年度）=N-1，REPORTDATETYPE（报告期类型）=2=中报(累计)；\n（2）ISVALID=1；\n（3）REPORTTYPE=3（合并期末_调整）；\n3. 若筛选后同一会计年度同一报告类型仍存在多条数据，若CURRENCY有CNY先取CURRENCY为CNY的，若CURRENCY相同（均为CNY或USD），则取ENTRYDATE（录入日期）&ENTRYTIME（录入时间）最新的一条；\n4.根据以上筛选条件，取资产负债表字段，字段单位为“元”或“%”或“次”或“天”，字段映射见L列；\n5.缺失值处理，若字段为空或null，则取值留空；计算值（标绿标黄），存在分母为0的情况，改字段留空不计算；",
+        "fields": [
+          {
+            "field_name": "公司名称",
+            "field_logic": "COMPNAME=用户入参公司名称",
+            "table_source": "-"
+          },
+          {
+            "field_name": "机构内码",
+            "field_logic": "COMPCODE（机构内码）",
+            "table_source": "TQ_COMP_INFO"
+          },
+          {
+            "field_name": "会计年度",
+            "field_logic": "REPORTYEAR（会计年度）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "报告期类型",
+            "field_logic": "REPORTDATETYPE（报告期类型）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "币种",
+            "field_logic": "CUR",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "应付账款",
+            "field_logic": "ACCOPAYA（应付账款）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "应付账款同比",
+            "field_logic": "应付账款同比=[(本年期末应付账款-上一年度期末应付账款)/上一年度期末应付账款]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "其他应付款",
+            "field_logic": "OTHERPAYTOT（其他应付款合计）\n若为空，取OTHERPAY（其他应付款）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "其他应付款同比",
+            "field_logic": "其他应付款同比=[(本年期末其他应付款-上一年度期末其他应付款)/上一年度期末其他应付款]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "总负债",
+            "field_logic": "TOTLIAB（负债合计）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "总负债同比",
+            "field_logic": "总负债同比=[(本年期末总负债-上一年度期末总负债)/上一年度期末总负债]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "短期借款",
+            "field_logic": "SHORTTERMBORR（短期借款）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "交易性金融负债",
+            "field_logic": "TRADFINLIAB（交易性金融负债）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "衍生金融负债",
+            "field_logic": "DERILIAB（衍生金融负债）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "应付票据",
+            "field_logic": "NOTESPAYA（应付票据）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "一年内到期的非流动负债",
+            "field_logic": "DUENONCLIAB（一年内到期的非流动负债）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "长期借款",
+            "field_logic": "LONGBORR（长期借款）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "应付债券",
+            "field_logic": "BDSPAYA（应付债券）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "租赁负债",
+            "field_logic": "LEASELIAB（租赁负债）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "永续债",
+            "field_logic": "PERBOND（永续债）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "优先股",
+            "field_logic": "PREST（优先股）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "所有者权益",
+            "field_logic": "RIGHAGGR（所有者权益(或股东权益)合计）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "短期债务",
+            "field_logic": "短期债务=SHORTTERMBORR（短期借款）+TRADFINLIAB（交易性金融负债）+DERILIAB（衍生金融负债）+NOTESPAYA（应付票据）+DUENONCLIAB（一年内到期的非流动负债）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "短期债务同比",
+            "field_logic": "短期债务同比=[(本年期末短期债务-上一年度期末短期债务)/上一年度期末短期债务]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "长期债务",
+            "field_logic": "长期债务=LONGBORR（长期借款）+BDSPAYA（应付债券）+LEASELIAB（租赁负债）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "长期债务同比",
+            "field_logic": "长期债务同比=[(本年期末长期债务-上一年度期末长期债务)/上一年度期末长期债务]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "总债务",
+            "field_logic": "总债务=短期债务+长期债务",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "总债务同比",
+            "field_logic": "总债务同比=[(本年期末总债务-上一年度期末总债务)/上一年度期末总债务]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "总资本化比率 (%)",
+            "field_logic": "总资本化比率=总债务/(总债务+经调整的所有者权益）\n总债务=短期债务+长期债务\n经调整的所有者权益=RIGHAGGR（所有者权益(或股东权益)合计）-PERBOND（永续债）-PREST（优先股）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "总资本化比率同比",
+            "field_logic": "总资本化比率同比=[(本年期末总资本化比率-上一年度期末总资本化比率)/上一年度期末总资本化比率]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "短债占比",
+            "field_logic": "短债占比=(短期债务/总债务)*100%",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "短债占比同比",
+            "field_logic": "短债占比同比=[(本年期末短债占比-上一年度期末短债占比)/上一年度期末短债占比]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          }
+        ]
+      },
+      {
+        "tag_name": "衍生财务指标（产品表）",
+        "tables": [
+          "TQ_FIN_PROINDICDATATQ_COMP_INFO"
+        ],
+        "logic": "1.查询“机构资料表（TQ_COMP_INFO）”，COMPNAME=用户入参公司名称，且ISVALID（是否有效）=1\n若查得数据，获取COMPCODE（机构内码）\n2.通过COMPCODE（机构内码）查询“衍生财务指标（TQ_FIN_PROINDICDATA）”，筛选条件如下：\n（1）取近3年的年报以及最新一期半年报数据：\n- 情况一：若现在是第N年4-7月份，则REPORTYEAR（会计年度）取第N-1年、N-2年、N-3年、N-4年，REPORTDATETYPE（报告期类型）=4=年报(累计)；若取不到N-1年的年报，则取值同情况三；\n- 情况二：若现在是第N年8月份及以后，则REPORTYEAR（会计年度）取第N-1年、N-2年、N-3年、N-4年，REPORTDATETYPE（报告期类型）=4=年报(累计)，及第N年的半年报，即REPORTYEAR（会计年度）=N，REPORTDATETYPE（报告期类型）=2=中报(累计)；\n- 情况三：若现在是第N年1-3月份，则REPORTYEAR（会计年度）取第N-2年、N-3年、N-4年、N-5年，REPORTDATETYPE（报告期类型）=4=年报(累计)，及第N-1年的半年报，即REPORTYEAR（会计年度）=N-1，REPORTDATETYPE（报告期类型）=2=中报(累计)；\n（2）ISVALID=1；\n（3）REPORTTYPE=3（合并期末_调整）；\n3. 若筛选后同一会计年度同一报告类型仍存在多条数据，若CURRENCY有CNY先取CURRENCY为CNY的，若CURRENCY相同（均为CNY或USD），则取ENTRYDATE（录入日期）&ENTRYTIME（录入时间）最新的一条；\n4.根据以上筛选条件，取衍生字段，字段单位为“元”或“%”，字段映射见L列；\n5.缺失值处理，若字段为空或null，则取值留空；计算值（标绿标黄），存在分母为0的情况，改字段留空不计算；",
+        "fields": [
+          {
+            "field_name": "资产负债率（%）",
+            "field_logic": "ASSLIABRT（资产负债率）",
+            "table_source": "TQ_FIN_PROINDICDATA"
+          },
+          {
+            "field_name": "资产负债率同比",
+            "field_logic": "资产负债率同比=[(本年期末资产负债率-上一年度期末资产负债率)/上一年度期末资产负债率]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROINDICDATA"
+          }
+        ]
+      },
+      {
+        "tag_name": "一般企业现金流量表(新准则产品表)",
+        "tables": [
+          "TQ_FIN_PROCFSTATEMENTNEW",
+          "TQ_COMP_INFO"
+        ],
+        "logic": "1.查询“机构资料表（TQ_COMP_INFO）”，COMPNAME=用户入参公司名称，且ISVALID（是否有效）=1\n若查得数据，获取COMPCODE（机构内码）\n2.通过COMPCODE（机构内码）查询“一般企业现金流量表（TQ_FIN_PROCFSTATEMENTNEW）”，筛选条件如下：\n（1）取近3年的年报以及最新一期半年报数据：\n- 情况一：若现在是第N年4-7月份，则REPORTYEAR（会计年度）取第N-1年、N-2年、N-3年、N-4年，REPORTDATETYPE（报告期类型）=4=年报(累计)；若取不到N-1年的年报，则取值同情况三；\n- 情况二：若现在是第N年8月份及以后，则REPORTYEAR（会计年度）取第N-1年、N-2年、N-3年、N-4年，REPORTDATETYPE（报告期类型）=4=年报(累计)，及第N年的半年报，即REPORTYEAR（会计年度）=N，REPORTDATETYPE（报告期类型）=2=中报(累计)；\n- 情况三：若现在是第N年1-3月份，则REPORTYEAR（会计年度）取第N-2年、N-3年、N-4年、N-5年，REPORTDATETYPE（报告期类型）=4=年报(累计)，及第N-1年的半年报，即REPORTYEAR（会计年度）=N-1，REPORTDATETYPE（报告期类型）=2=中报(累计)；\n（2）ISVALID=1；\n（3）REPORTTYPE=3（合并期末_调整）；\n3. 若筛选后同一会计年度同一报告类型仍存在多条数据，若CURRENCY有CNY先取CURRENCY为CNY的，若CURRENCY相同（均为CNY或USD），则取ENTRYDATE（录入日期）&ENTRYTIME（录入时间）最新的一条；\n4.根据以上筛选条件，取现金流量表字段，字段单位为“元”或“%”或“次”或“天”，字段映射见L列；\n5.缺失值处理，若字段为空或null，则取值留空",
+        "fields": [
+          {
+            "field_name": "公司名称",
+            "field_logic": "COMPNAME=用户入参公司名称",
+            "table_source": "-"
+          },
+          {
+            "field_name": "机构内码",
+            "field_logic": "COMPCODE（机构内码）",
+            "table_source": "TQ_COMP_INFO"
+          },
+          {
+            "field_name": "会计年度",
+            "field_logic": "REPORTYEAR（会计年度）",
+            "table_source": "TQ_FIN_PROCFSTATEMENTNEW"
+          },
+          {
+            "field_name": "报告期类型",
+            "field_logic": "REPORTDATETYPE（报告期类型）",
+            "table_source": "TQ_FIN_PROCFSTATEMENTNEW"
+          },
+          {
+            "field_name": "币种",
+            "field_logic": "CUR",
+            "table_source": "TQ_FIN_PROCFSTATEMENTNEW"
+          },
+          {
+            "field_name": "经营活动产生的现金流量净额",
+            "field_logic": "MANANETR（一、经营活动产生的现金流量净额）",
+            "table_source": "TQ_FIN_PROCFSTATEMENTNEW"
+          },
+          {
+            "field_name": "经营活动产生的现金流量净额同比",
+            "field_logic": "经营活动产生的现金流量净额同比=[(本年期末经营活动产生的现金流量净额-上一年度期末经营活动产生的现金流量净额)/上一年度期末经营活动产生的现金流量净额]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROCFSTATEMENTNEW"
+          },
+          {
+            "field_name": "投资活动产生的现金流量净额",
+            "field_logic": "INVNETCASHFLOW（二、投资活动产生的现金流量净额）",
+            "table_source": "TQ_FIN_PROCFSTATEMENTNEW"
+          },
+          {
+            "field_name": "投资活动产生的现金流量净额同比",
+            "field_logic": "投资活动产生的现金流量净额同比=[(本年期末投资活动产生的现金流量净额-上一年度期末投资活动产生的现金流量净额)/上一年度期末投资活动产生的现金流量净额]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROCFSTATEMENTNEW"
+          },
+          {
+            "field_name": "筹资活动产生的现金流量净额",
+            "field_logic": "FINNETCFLOW（三、筹资活动产生的现金流量净额）",
+            "table_source": "TQ_FIN_PROCFSTATEMENTNEW"
+          },
+          {
+            "field_name": "筹资活动产生的现金流量净额同比",
+            "field_logic": "筹资活动产生的现金流量净额同比=[(本年期末筹资活动产生的现金流量净额-上一年度期末筹资活动产生的现金流量净额)/上一年度期末筹资活动产生的现金流量净额]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROCFSTATEMENTNEW"
+          },
+          {
+            "field_name": "资本支出",
+            "field_logic": "ACQUASSETCASH（购建固定资产、无形资产和其他长期资产支付的现金）",
+            "table_source": "TQ_FIN_PROCFSTATEMENTNEW"
+          },
+          {
+            "field_name": "资本支出同比",
+            "field_logic": "资本支出同比=[(本年期末资本支出-上一年度期末资本支出)/上一年度期末资本支出]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROCFSTATEMENTNEW"
+          },
+          {
+            "field_name": "经营净现金/总债务",
+            "field_logic": "经营净现金/总债务=MANANETR（一、经营活动产生的现金流量净额）/总债务\n总债务详见L143",
+            "table_source": "TQ_FIN_PROCFSTATEMENTNEW\nTQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "经营净现金/总债务比率同比",
+            "field_logic": "经营净现金/总债务比率同比=[(本年期末经营净现金/总债务比率-上一年度期末经营净现金/总债务比率)/上一年度期末经营净现金/总债务比率]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROCFSTATEMENTNEW\nTQ_FIN_PROBALSHEETNEW"
+          }
+        ]
+      },
+      {
+        "tag_name": "衍生财务指标（产品表）",
+        "tables": [
+          "TQ_FIN_PROINDICDATA",
+          "TQ_COMP_INFO"
+        ],
+        "logic": "1.查询“机构资料表（TQ_COMP_INFO）”，COMPNAME=用户入参公司名称，且ISVALID（是否有效）=1\n若查得数据，获取COMPCODE（机构内码）\n2.通过COMPCODE（机构内码）查询“衍生财务指标（TQ_FIN_PROINDICDATA）”，筛选条件如下：\n（1）取近3年的年报以及最新一期半年报数据：\n- 情况一：若现在是第N年4-7月份，则REPORTYEAR（会计年度）取第N-1年、N-2年、N-3年、N-4年，REPORTDATETYPE（报告期类型）=4=年报(累计)；若取不到N-1年的年报，则取值同情况三；\n- 情况二：若现在是第N年8月份及以后，则REPORTYEAR（会计年度）取第N-1年、N-2年、N-3年、N-4年，REPORTDATETYPE（报告期类型）=4=年报(累计)，及第N年的半年报，即REPORTYEAR（会计年度）=N，REPORTDATETYPE（报告期类型）=2=中报(累计)；\n- 情况三：若现在是第N年1-3月份，则REPORTYEAR（会计年度）取第N-2年、N-3年、N-4年、N-5年，REPORTDATETYPE（报告期类型）=4=年报(累计)，及第N-1年的半年报，即REPORTYEAR（会计年度）=N-1，REPORTDATETYPE（报告期类型）=2=中报(累计)；\n（2）ISVALID=1；\n（3）REPORTTYPE=3（合并期末_调整）；\n3. 若筛选后同一会计年度同一报告类型仍存在多条数据，若CURRENCY有CNY先取CURRENCY为CNY的，若CURRENCY相同（均为CNY或USD），则取ENTRYDATE（录入日期）&ENTRYTIME（录入时间）最新的一条；\n4.根据以上筛选条件，取衍生字段，字段单位为“元”或“%”，字段映射见L列；\n5.缺失值处理，若字段为空或null，则取值留空；计算值（标绿标黄），存在分母为0的情况，改字段留空不计算；",
+        "fields": [
+          {
+            "field_name": "流动比率",
+            "field_logic": "CURRENTRT（流动比率）",
+            "table_source": "TQ_FIN_PROINDICDATA"
+          },
+          {
+            "field_name": "流动比率同比",
+            "field_logic": "流动比率同比=[(本年期末流动比率-上一年度期末流动比率)/上一年度期末流动比率]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROINDICDATA"
+          },
+          {
+            "field_name": "速动比率",
+            "field_logic": "QUICKRT（速动比率）",
+            "table_source": "TQ_FIN_PROINDICDATA"
+          },
+          {
+            "field_name": "速动比率同比",
+            "field_logic": "速动比率同比=[(本年期末速动比率-上一年度期末速动比率)/上一年度期末速动比率]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROINDICDATA"
+          },
+          {
+            "field_name": "利息支出",
+            "field_logic": "INTEXPCONCAPINT（利息支出_包含资本化利息）",
+            "table_source": "TQ_FIN_PROINDICDATA"
+          },
+          {
+            "field_name": "EBITDA 利息覆盖倍数",
+            "field_logic": "EBITDA 利息覆盖倍数=EBITDA/利息支出\nEBITDA详见L33",
+            "table_source": "TQ_FIN_PROINDICDATA"
+          },
+          {
+            "field_name": "EBITDA 利息覆盖倍数同比",
+            "field_logic": "EBITDA 利息覆盖倍数同比=[(本年期末EBITDA 利息覆盖倍数-上一年度期末EBITDA 利息覆盖倍数)/上一年度期末EBITDA 利息覆盖倍数]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROINDICDATA"
+          },
+          {
+            "field_name": "现金短债比",
+            "field_logic": "现金短债比=货币资金/短期债务\n短期债务详见L139\n货币资金=CURFDS（货币资金）",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          },
+          {
+            "field_name": "现金短债比同比",
+            "field_logic": "现金短债比同比=[(本年期末现金短债比-上一年度期末现金短债比)/上一年度期末现金短债比]*100%\n单位为%，中报（半年报）不参与计算",
+            "table_source": "TQ_FIN_PROBALSHEETNEW"
+          }
+        ]
+      },
+      {
+        "tag_name": "公司对外担保（累计表）",
+        "tables": [
+          "TQ_COMP_GUARANTEEACC",
+          "TQ_COMP_INFO"
+        ],
+        "logic": "1.查询“机构资料表（TQ_COMP_INFO）”，COMPNAME=用户入参公司名称，且ISVALID（是否有效）=1\n若查得数据，获取COMPCODE（机构内码）\n2.通过COMPCODE（机构内码）查询\"公司对外担保（累计表）(TQ_COMP_GUARANTEEACC)\"，筛选条件如下：\n（1）取DECLAREDATE最新的一条数据；\n（2）ISVALID=1；\n3.若筛选后仍存在DECLAREDATE相同的多条数据，先取CURRENCY为CNY的，若CURRENCY相同（均为CNY或USD），则取ENTRYDATE（录入日期）&ENTRYTIME（录入时间）最新的一条；\n4.根据以上筛选条件取对外担保字段，字段单位为“万元”或“%”，字段映射见L列；\n5.缺失值处理，若字段为空或null，则取值留空；计算值（标绿标黄），存在分母为0的情况，改字段留空不计算；",
+        "fields": [
+          {
+            "field_name": "公司名称",
+            "field_logic": "COMPNAME=用户入参公司名称",
+            "table_source": "-"
+          },
+          {
+            "field_name": "机构内码",
+            "field_logic": "COMPCODE（机构内码）",
+            "table_source": "TQ_COMP_INFO"
+          },
+          {
+            "field_name": "币种",
+            "field_logic": "CURRENCY（币种）",
+            "table_source": "TQ_COMP_GUARANTEEACC"
+          },
+          {
+            "field_name": "报告截至日期",
+            "field_logic": "REPORTENDDATE（报告截止日期）",
+            "table_source": "TQ_COMP_GUARANTEEACC"
+          },
+          {
+            "field_name": "公告日期",
+            "field_logic": "DECLAREDATE（公告日期）",
+            "table_source": "TQ_COMP_GUARANTEEACC"
+          },
+          {
+            "field_name": "实际发生担保数额累计",
+            "field_logic": "ACTACCGUARAMT（实际发生担保数额累计）",
+            "table_source": "TQ_COMP_GUARANTEEACC"
+          },
+          {
+            "field_name": "实际发生担保数额累计占公司净资产比例",
+            "field_logic": "AGATONETASSET（实际发生担保数额累计占公司净资产比例）",
+            "table_source": "TQ_COMP_GUARANTEEACC"
+          },
+          {
+            "field_name": "对外担保数额累计（不包括控股子公司）",
+            "field_logic": "EXACCGUARAMT（对外担保数额累计）",
+            "table_source": "TQ_COMP_GUARANTEEACC"
+          },
+          {
+            "field_name": "对控股子公司担保数额累计",
+            "field_logic": "SUBCOMPACCGUARAMT(对控股子公司担保数额累计)",
+            "table_source": "TQ_COMP_GUARANTEEACC"
+          },
+          {
+            "field_name": "报告期内担保发生额合计",
+            "field_logic": "GUARAMTACT（报告期内担保发生额合计）",
+            "table_source": "TQ_COMP_GUARANTEEACC"
+          },
+          {
+            "field_name": "报告期内对外担保发生额合计",
+            "field_logic": "EXGUARAMTACT（报告期内对外担保发生额合计）",
+            "table_source": "TQ_COMP_GUARANTEEACC"
+          },
+          {
+            "field_name": "报告期内对子公司担保发生额合计",
+            "field_logic": "SUBCOMPGUARAMT（报告期内对子公司担保发生额合计）",
+            "table_source": "TQ_COMP_GUARANTEEACC"
+          },
+          {
+            "field_name": "逾期担保数额累计",
+            "field_logic": "OVERRIDEACCGUARAMT（逾期担保数额累计）",
+            "table_source": "TQ_COMP_GUARANTEEACC"
+          },
+          {
+            "field_name": "对外逾期担保数额累计",
+            "field_logic": "EXORACCGUARAMT（对外逾期担保数额累计）",
+            "table_source": "TQ_COMP_GUARANTEEACC"
+          },
+          {
+            "field_name": "对控股子公司逾期担保数额累计",
+            "field_logic": "SUBCOMPORACCGUARAMT（对控股子公司逾期担保数额累计）",
+            "table_source": "TQ_COMP_GUARANTEEACC"
+          },
+          {
+            "field_name": "违规担保数额合计",
+            "field_logic": "VIOGUARAMT（违规担保数额合计）",
+            "table_source": "TQ_COMP_GUARANTEEACC"
+          },
+          {
+            "field_name": "为控股股东及公司持股50%以下的其他关联方提供担保的金额",
+            "field_logic": "RELAPARTYGUARAMT（为控股股东及公司持股50%以下的其他关联方提供担保的金额）",
+            "table_source": "TQ_COMP_GUARANTEEACC"
+          },
+          {
+            "field_name": "直接或间接为资产负债率超过70%的被担保对象提供的债务担保金额",
+            "field_logic": "DEBTGUARAMT（直接或间接为资产负债率超过70%的被担保对象提供的债务担保金额）",
+            "table_source": "TQ_COMP_GUARANTEEACC"
+          },
+          {
+            "field_name": "担保总额超过净资产50%部分的金额",
+            "field_logic": "NETASSETGUARAMT（担保总额超过净资产50%部分的金额）",
+            "table_source": "TQ_COMP_GUARANTEEACC"
+          },
+          {
+            "field_name": "数据来源公告",
+            "field_logic": "DATASOUCE（数据来源）",
+            "table_source": "TQ_COMP_GUARANTEEACC"
+          },
+          {
+            "field_name": "对外担保说明",
+            "field_logic": "MEMO（备注）",
+            "table_source": "TQ_COMP_GUARANTEEACC"
+          }
+        ]
+      }
+    ]
+  },
+  "6.3 审计情况": {
+    "sheet_name": "6.3 审计情况",
+    "tags": [
+      {
+        "tag_name": "审计报告",
+        "tables": [
+          "TQ_FIN_AUDITREPORT"
+        ],
+        "logic": "1.查询“机构资料表（TQ_COMP_INFO）”，COMPNAME=用户入参公司名称，且ISVALID（是否有效）=1\n若查得数据，获取COMPCODE（机构内码）\n2.通过COMPCODE（机构内码）查询“审计报告表（TQ_FIN_AUDITREPORT）”，筛选条件如下：\n（1）取近3年的审计报告数据：\n获取AUDITDATE大于等于【N-3年1231】的所有数据；\n（2）ISVALID=1；\n3. 若筛选后同一审计日期同一报告日期存在多条数据，按照AUDITNO、REPORTDATE、AUDITDATE、DECLAREDATE、DOMACCFIRM、FGNACCFIRM去重，取ENTRYDATE（录入日期）&ENTRYTIME（录入时间）最新的一条；\n4.缺失值处理，若字段为空或null，则取值留空；",
+        "fields": [
+          {
+            "field_name": "公司名称",
+            "field_logic": "COMPNAME=用户入参公司名称",
+            "table_source": "-"
+          },
+          {
+            "field_name": "机构内码",
+            "field_logic": "COMPCODE（机构内码）",
+            "table_source": "TQ_COMP_INFO"
+          },
+          {
+            "field_name": "报表日期",
+            "field_logic": "REPORTDATE（报告日期）",
+            "table_source": "TQ_FIN_AUDITREPORT"
+          },
+          {
+            "field_name": "审计序号",
+            "field_logic": "AUDITNO（审计序号）",
+            "table_source": "TQ_FIN_AUDITREPORT"
+          },
+          {
+            "field_name": "审计日期",
+            "field_logic": "AUDITDATE（审计日期）",
+            "table_source": "TQ_FIN_AUDITREPORT"
+          },
+          {
+            "field_name": "审计意见",
+            "field_logic": "AUDITOPINION（审计意见）",
+            "table_source": "TQ_FIN_AUDITREPORT"
+          },
+          {
+            "field_name": "境内会计师事务所",
+            "field_logic": "DOMACCFIRM（境内会计师事务所）",
+            "table_source": "TQ_FIN_AUDITREPORT"
+          },
+          {
+            "field_name": "境外会计师事务所",
+            "field_logic": "FGNACCFIRM（境外会计师事务所）",
+            "table_source": "TQ_FIN_AUDITREPORT"
+          },
+          {
+            "field_name": "注册会计师",
+            "field_logic": "CPA（注册会计师）",
+            "table_source": "TQ_FIN_AUDITREPORT"
+          },
+          {
+            "field_name": "公告日期",
+            "field_logic": "DECLAREDATE（公告日期）",
+            "table_source": "TQ_FIN_AUDITREPORT"
+          }
+        ]
+      },
+      {
+        "tag_name": "违规当事人表",
+        "tables": [
+          "TQ_COMP_VIOPARTY"
+        ],
+        "logic": "1.PARTYNAME(当事人名称)=CPA（注册会计师），CPA是通过对上述审计报告表查询获得的字段，多个注册会计师在CPA字段内用顿号隔开，因此CPA字段存在多个注册会计师的，要转换成多个当事人名称\n2.筛选条件：\n（1）ISVALID=1；\n（2）RELETYPE（与主体公司关系）=12=注册会计师；\n（3）取ENTRYDATE（录入日期）&ENTRYTIME（录入时间）为3年内的数据；\n3.缺失值处理，若字段为空或null，则取值留空；\n4.金额单位为“万元”",
+        "fields": [
+          {
+            "field_name": "当事人名称",
+            "field_logic": "PARTYNAME(当事人名称)=CPA（注册会计师）",
+            "table_source": "TQ_COMP_VIOPARTY"
+          },
+          {
+            "field_name": "违规处罚原因",
+            "field_logic": "VIORESCNAME（违规处罚原因中文）",
+            "table_source": "TQ_COMP_VIOPARTY"
+          },
+          {
+            "field_name": "违规处罚类型",
+            "field_logic": "VIOTYPECNAME（违规处罚类型中文）",
+            "table_source": "TQ_COMP_VIOPARTY"
+          },
+          {
+            "field_name": "与主体公司关系",
+            "field_logic": "RELETYPE（与主体公司关系）",
+            "table_source": "TQ_COMP_VIOPARTY"
+          },
+          {
+            "field_name": "处罚金额",
+            "field_logic": "PENALTYAMT（处罚金额）",
+            "table_source": "TQ_COMP_VIOPARTY"
+          },
+          {
+            "field_name": "违规性质",
+            "field_logic": "VIOMOD（违规性质）",
+            "table_source": "TQ_COMP_VIOPARTY"
+          },
+          {
+            "field_name": "没收违法所得",
+            "field_logic": "CONILLINCOME（没收违法所得）",
+            "table_source": "TQ_COMP_VIOPARTY"
+          },
+          {
+            "field_name": "罚没金额",
+            "field_logic": "FORFEITUREAMT（罚没金额）",
+            "table_source": "TQ_COMP_VIOPARTY"
+          },
+          {
+            "field_name": "币种",
+            "field_logic": "CURRENCY（币种）",
+            "table_source": "TQ_COMP_VIOPARTY"
+          },
+          {
+            "field_name": "是否重大影响",
+            "field_logic": "ISIMPORTANT\n0否1是",
+            "table_source": "TQ_COMP_VIOPARTY"
+          },
+          {
+            "field_name": "违规原因类型",
+            "field_logic": "VIORESCODEN",
+            "table_source": "TQ_COMP_VIOPARTY"
+          },
+          {
+            "field_name": "处罚类型",
+            "field_logic": "VIOTYPECODEN",
+            "table_source": "TQ_COMP_VIOPARTY"
+          },
+          {
+            "field_name": "个人所属职务",
+            "field_logic": "DUTY",
+            "table_source": "TQ_COMP_VIOPARTY"
+          }
+        ]
+      }
+    ]
+  }
+}

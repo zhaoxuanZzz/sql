@@ -1,0 +1,106 @@
+{
+  "财务基础分析_利润表_01": {
+    "new_code": "CW000001",
+    "old_code": "财务基础分析_利润表_01",
+    "name": "一般企业利润表(新准则产品表)",
+    "sheet_name": "6.1 财务基础分析",
+    "module_path": "function.financial_analysis.financial_analysis_利润表_01",
+    "function_name": "financial_analysis_income_statement_01"
+  },
+  "财务基础分析_现金流量表_03": {
+    "new_code": "CW000002",
+    "old_code": "财务基础分析_现金流量表_03",
+    "name": "一般企业现金流量表(新准则产品表)",
+    "sheet_name": "6.1 财务基础分析",
+    "module_path": "function.financial_analysis.financial_analysis_现金流量表_03",
+    "function_name": "financial_analysis_cash_flow_03"
+  },
+  "财务基础分析_资产负债表_07": {
+    "new_code": "CW000003",
+    "old_code": "财务基础分析_资产负债表_07",
+    "name": "一般企业资产负债表(新准则产品表)",
+    "sheet_name": "6.1 财务基础分析",
+    "module_path": "function.financial_analysis.financial_analysis_资产负债表_07",
+    "function_name": "financial_analysis_balance_sheet_07"
+  },
+  "财务基础分析_资产负债表资产_11": {
+    "new_code": "CW000004",
+    "old_code": "财务基础分析_资产负债表资产_11",
+    "name": "一般企业资产负债表(新准则产品表) - 资产相关字段",
+    "sheet_name": "6.1 财务基础分析",
+    "module_path": "function.financial_analysis.financial_analysis_资产负债表资产_11",
+    "function_name": "financial_analysis_balance_sheet_assets_11"
+  },
+  "财务基础分析_对外担保_04": {
+    "new_code": "CW000005",
+    "old_code": "财务基础分析_对外担保_04",
+    "name": "公司对外担保（累计表）",
+    "sheet_name": "6.1 财务基础分析",
+    "module_path": "function.financial_analysis.financial_analysis_对外担保_04",
+    "function_name": "financial_analysis_external_guarantee_04"
+  },
+  "财务基础分析_公告目录文件_10": {
+    "new_code": "CW000006",
+    "old_code": "财务基础分析_公告目录文件_10",
+    "name": "公告目录文件表",
+    "sheet_name": "6.1 财务基础分析",
+    "module_path": "function.financial_analysis.financial_analysis_公告目录文件_10",
+    "function_name": "financial_analysis_announcement_directory_10"
+  },
+  "财务基础分析_衍生财务指标_02": {
+    "new_code": "CW000007",
+    "old_code": "财务基础分析_衍生财务指标_02",
+    "name": "衍生财务指标（产品表）",
+    "sheet_name": "6.1 财务基础分析",
+    "module_path": "function.financial_analysis.financial_analysis_衍生财务指标_02",
+    "function_name": "financial_analysis_derived_indicators_02"
+  },
+  "财务基础分析_衍生财务指标流动比率_06": {
+    "new_code": "CW000008",
+    "old_code": "财务基础分析_衍生财务指标流动比率_06",
+    "name": "衍生财务指标（产品表）- 流动比率、速动比率等",
+    "sheet_name": "6.1 财务基础分析",
+    "module_path": "function.financial_analysis.financial_analysis_衍生财务指标流动比率_06",
+    "function_name": "financial_analysis_derived_indicators_liquidity_ratio_06"
+  },
+  "财务基础分析_衍生财务指标资产负债率_08": {
+    "new_code": "CW000009",
+    "old_code": "财务基础分析_衍生财务指标资产负债率_08",
+    "name": "衍生财务指标（产品表）- 资产负债率等",
+    "sheet_name": "6.1 财务基础分析",
+    "module_path": "function.financial_analysis.financial_analysis_衍生财务指标资产负债率_08",
+    "function_name": "financial_analysis_derived_indicators_debt_ratio_08"
+  },
+  "财务基础分析_财务附注受限资产_05": {
+    "new_code": "CW000010",
+    "old_code": "财务基础分析_财务附注受限资产_05",
+    "name": "财务附注-一般增减变动（附注明细类型：受限资产）",
+    "sheet_name": "6.1 财务基础分析",
+    "module_path": "function.financial_analysis.financial_analysis_财务附注受限资产_05",
+    "function_name": "financial_analysis_notes_restricted_assets_05"
+  },
+  "财务基础分析_跨表计算_09": {
+    "new_code": "CW000011",
+    "old_code": "财务基础分析_跨表计算_09",
+    "name": "跨表计算",
+    "sheet_name": "6.1 财务基础分析",
+    "module_path": "function.financial_analysis.financial_analysis_跨表计算_09",
+    "function_name": "financial_analysis_cross_table_calculation_09"
+  },
+  "审计情况_审计报告_01": {
+    "new_code": "SJ000001",
+    "old_code": "审计情况_审计报告_01",
+    "name": "审计报告",
+    "sheet_name": "6.3 审计情况",
+    "module_path": "function.audit_status.audit_status_审计报告_01",
+    "function_name": "audit_status_audit_report_01"
+  },
+  "审计情况_违规当事人_02": {
+    "new_code": "SJ000002",
+    "old_code": "审计情况_违规当事人_02",
+    "name": "违规当事人表",
+    "sheet_name": "6.3 审计情况",
+    "module_path": "function.audit_status.audit_status_违规当事人_02",
+    "function_name": "audit_status_violation_party_02"
+  }
+}

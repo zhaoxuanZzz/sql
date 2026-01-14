@@ -1,0 +1,331 @@
+{
+  "_comment": "Function注册表 - 所有可执行的取数function统一注册在此",
+  "_format_version": "1.0",
+  "_description": "每个function都有唯一的code，通过code可以调用对应的function",
+  "functions": {
+    "CW000001": {
+      "code": "CW000001",
+      "name": "一般企业利润表(新准则产品表)",
+      "description": "查询一般企业利润表数据，包括近3年年报和最新一期半年报",
+      "sheet_name": "6.1 财务基础分析",
+      "implementation_type": "python_sql",
+      "module_path": "function.financial_analysis.CW000001",
+      "function_name": "CW000001",
+      "parameters": {
+        "company_name": {
+          "type": "str",
+          "required": true,
+          "description": "公司名称"
+        }
+      },
+      "return_type": "List[Dict]",
+      "logic": "1.查询机构资料表（TQ_COMP_INFO），COMPNAME=用户入参公司名称，且ISVALID（是否有效）=1\\n若查得数据，获取COMPCODE（机构内码）\\n2.通过COMPCODE（机构内码）查询一般企业利润表（TQ_FIN_PROINCSTATEMENTNEW），筛选条件如下：\\n（1）取近3年的年报以及最新一期半年报数据：\\n- 情况一：若现在是第N年4-7月份，则REPORTYEAR（会计年度）取第N-1年、N-2年、N-3年、N-4年，REPORTDATETYPE（报告期类型）=4=年报(累计)；若取不到N-1年的年报，则取值同情况三；\\n- 情况二：若现在是第N年8月份及以后，则REPORTYEAR（会计年度）取第N-1年、N-2年、N-3年、N-4年，REPORTDATETYPE（报告期类型）=4=年报(累计)，及第N年的半年报，即REPORTYEAR（会计年度）=N，REPORTDATETYPE（报告期类型）=2=中报(累计)；\\n- 情况三：若现在是第N年1-3月份，则REPORTYEAR（会计年度）取第N-2年、N-3年、N-4年、N-5年，REPORTDATETYPE（报告期类型）=4=年报(累计)，及第N-1年的半年报，即REPORTYEAR（会计年度）=N-1，REPORTDATETYPE（报告期类型）=2=中报(累计)；\\n（2）ISVALID=1；\\n（3）REPORTTYPE=3（合并期末_调整）；\\n3. 若筛选后同一会计年度同一报告类型仍存在多条数据，若CURRENCY有CNY先取CURRENCY为CNY的，若CURRENCY相同（均为CNY或USD），则取ENTRYDATE（录入日期）&ENTRYTIME（录入时间）最新的一条；\\n4.根据以上筛选条件，取利润表字段，字段单位为元或%，字段映射见L列；\\n5.缺失值处理，若字段为空或null，则取值留空；计算值（标绿标黄），存在分母为0的情况，改字段留空不计算；"
+    },
+    "CW000007": {
+      "code": "CW000007",
+      "name": "衍生财务指标（产品表）",
+      "description": "查询衍生财务指标数据，包括EBITDA、EBIT、总资产收益率等",
+      "sheet_name": "6.1 财务基础分析",
+      "implementation_type": "python_sql",
+      "module_path": "function.financial_analysis.CW000007",
+      "function_name": "CW000007",
+      "logic": "1.查询机构资料表（TQ_COMP_INFO），COMPNAME=用户入参公司名称，且ISVALID（是否有效）=1\\n若查得数据，获取COMPCODE（机构内码）\\n2.通过COMPCODE（机构内码）查询衍生财务指标（TQ_FIN_PROINDICDATA），筛选条件如下：\\n（1）取近3年的年报以及最新一期半年报数据：\\n- 情况一：若现在是第N年4-7月份，则REPORTYEAR（会计年度）取第N-1年、N-2年、N-3年、N-4年，REPORTDATETYPE（报告期类型）=4=年报(累计)；若取不到N-1年的年报，则取值同情况三；\\n- 情况二：若现在是第N年8月份及以后，则REPORTYEAR（会计年度）取第N-1年、N-2年、N-3年、N-4年，REPORTDATETYPE（报告期类型）=4=年报(累计)，及第N年的半年报，即REPORTYEAR（会计年度）=N，REPORTDATETYPE（报告期类型）=2=中报(累计)；\\n- 情况三：若现在是第N年1-3月份，则REPORTYEAR（会计年度）取第N-2年、N-3年、N-4年、N-5年，REPORTDATETYPE（报告期类型）=4=年报(累计)，及第N-1年的半年报，即REPORTYEAR（会计年度）=N-1，REPORTDATETYPE（报告期类型）=2=中报(累计)；\\n（2）ISVALID=1；\\n（3）REPORTTYPE=3（合并期末_调整）；\\n3. 若筛选后同一会计年度同一报告类型仍存在多条数据，若CURRENCY有CNY先取CURRENCY为CNY的，若CURRENCY相同（均为CNY或USD），则取ENTRYDATE（录入日期）&ENTRYTIME（录入时间）最新的一条；\\n4.根据以上筛选条件，取衍生字段，字段单位为元或%，字段映射见L列；\\n5.缺失值处理，若字段为空或null，则取值留空；计算值（标绿标黄），存在分母为0的情况，改字段留空不计算；",
+      "parameters": {
+        "company_name": {
+          "type": "str",
+          "required": true,
+          "description": "公司名称"
+        }
+      },
+      "return_type": "List[Dict]"
+    },
+    "CW000002": {
+      "code": "CW000002",
+      "name": "一般企业现金流量表(新准则产品表)",
+      "description": "查询一般企业现金流量表数据，包括近3年年报和最新一期半年报",
+      "sheet_name": "6.1 财务基础分析",
+      "implementation_type": "python_sql",
+      "module_path": "function.financial_analysis.CW000002",
+      "function_name": "CW000002",
+      "logic": "1.查询机构资料表（TQ_COMP_INFO），COMPNAME=用户入参公司名称，且ISVALID（是否有效）=1\\n若查得数据，获取COMPCODE（机构内码）\\n2.通过COMPCODE（机构内码）查询一般企业现金流量表（TQ_FIN_PROCFSTATEMENTNEW），筛选条件如下：\\n（1）取近3年的年报以及最新一期半年报数据：\\n- 情况一：若现在是第N年4-7月份，则REPORTYEAR（会计年度）取第N-1年、N-2年、N-3年、N-4年，REPORTDATETYPE（报告期类型）=4=年报(累计)；若取不到N-1年的年报，则取值同情况三；\\n- 情况二：若现在是第N年8月份及以后，则REPORTYEAR（会计年度）取第N-1年、N-2年、N-3年、N-4年，REPORTDATETYPE（报告期类型）=4=年报(累计)，及第N年的半年报，即REPORTYEAR（会计年度）=N，REPORTDATETYPE（报告期类型）=2=中报(累计)；\\n- 情况三：若现在是第N年1-3月份，则REPORTYEAR（会计年度）取第N-2年、N-3年、N-4年、N-5年，REPORTDATETYPE（报告期类型）=4=年报(累计)，及第N-1年的半年报，即REPORTYEAR（会计年度）=N-1，REPORTDATETYPE（报告期类型）=2=中报(累计)；\\n（2）ISVALID=1；\\n（3）REPORTTYPE=3（合并期末_调整）；\\n3. 若筛选后同一会计年度同一报告类型仍存在多条数据，若CURRENCY有CNY先取CURRENCY为CNY的，若CURRENCY相同（均为CNY或USD），则取ENTRYDATE（录入日期）&ENTRYTIME（录入时间）最新的一条；\\n4.根据以上筛选条件，取现金流量表字段，字段单位为元或%或次或天，字段映射见L列；\\n5.缺失值处理，若字段为空或null，则取值留空",
+      "parameters": {
+        "company_name": {
+          "type": "str",
+          "required": true,
+          "description": "公司名称"
+        }
+      },
+      "return_type": "List[Dict]"
+    },
+    "CW000005": {
+      "code": "CW000005",
+      "name": "公司对外担保（累计表）",
+      "description": "查询公司对外担保数据，取最新的一条数据",
+      "sheet_name": "6.1 财务基础分析",
+      "implementation_type": "python_sql",
+      "module_path": "function.financial_analysis.CW000005",
+      "function_name": "CW000005",
+      "logic": "1.查询机构资料表（TQ_COMP_INFO），COMPNAME=用户入参公司名称，且ISVALID（是否有效）=1\\n若查得数据，获取COMPCODE（机构内码）\\n2.通过COMPCODE（机构内码）查询公司对外担保（累计表）(TQ_COMP_GUARANTEEACC)，筛选条件如下：\\n（1）取DECLAREDATE最新的一条数据；\\n（2）ISVALID=1；\\n3.若筛选后仍存在DECLAREDATE相同的多条数据，先取CURRENCY为CNY的，若CURRENCY相同（均为CNY或USD），则取ENTRYDATE（录入日期）&ENTRYTIME（录入时间）最新的一条；\\n4.根据以上筛选条件取对外担保字段，字段单位为万元或%，字段映射见L列；\\n5.缺失值处理，若字段为空或null，则取值留空；计算值（标绿标黄），存在分母为0的情况，改字段留空不计算；",
+      "parameters": {
+        "company_name": {
+          "type": "str",
+          "required": true,
+          "description": "公司名称"
+        }
+      },
+      "return_type": "List[Dict]"
+    },
+    "SJ000001": {
+      "code": "SJ000001",
+      "name": "审计报告",
+      "description": "查询审计报告数据，包括近3年的审计报告",
+      "sheet_name": "6.3 审计情况",
+      "implementation_type": "python_sql",
+      "module_path": "function.audit_status.SJ000001",
+      "function_name": "SJ000001",
+      "logic": "1.查询机构资料表（TQ_COMP_INFO），COMPNAME=用户入参公司名称，且ISVALID（是否有效）=1\\n若查得数据，获取COMPCODE（机构内码）\\n2.通过COMPCODE（机构内码）查询审计报告表（TQ_FIN_AUDITREPORT），筛选条件如下：\\n（1）取近3年的审计报告数据：获取AUDITDATE大于等于【N-3年1231】的所有数据；\\n（2）ISVALID=1；\\n3. 若筛选后同一审计日期同一报告日期存在多条数据，按照AUDITNO、REPORTDATE、AUDITDATE、DECLAREDATE、DOMACCFIRM、FGNACCFIRM去重，取ENTRYDATE（录入日期）&ENTRYTIME（录入时间）最新的一条；\\n4.缺失值处理，若字段为空或null，则取值留空；",
+      "parameters": {
+        "company_name": {
+          "type": "str",
+          "required": true,
+          "description": "公司名称"
+        }
+      },
+      "return_type": "List[Dict]"
+    },
+    "SJ000002": {
+      "code": "SJ000002",
+      "name": "违规当事人表",
+      "description": "查询违规当事人数据，基于审计报告中的注册会计师信息",
+      "sheet_name": "6.3 审计情况",
+      "implementation_type": "python_sql",
+      "module_path": "function.audit_status.SJ000002",
+      "function_name": "SJ000002",
+      "logic": "1.PARTYNAME(当事人名称)=CPA（注册会计师），CPA是通过对上述审计报告表查询获得的字段，多个注册会计师在CPA字段内用顿号隔开，因此CPA字段存在多个注册会计师的，要转换成多个当事人名称\\n2.筛选条件：\\n（1）ISVALID=1；\\n（2）RELETYPE（与主体公司关系）=12=注册会计师；\\n（3）取ENTRYDATE（录入日期）&ENTRYTIME（录入时间）为3年内的数据；\\n3.缺失值处理，若字段为空或null，则取值留空；\\n4.金额单位为万元",
+      "parameters": {
+        "company_name": {
+          "type": "str",
+          "required": true,
+          "description": "公司名称"
+        }
+      },
+      "return_type": "List[Dict]"
+    },
+    "CW000010": {
+      "code": "CW000010",
+      "name": "财务附注-一般增减变动（附注明细类型：受限资产）",
+      "description": "查询财务附注-一般增减变动数据，附注明细类型为受限资产，取最新一期年报或半年报",
+      "sheet_name": "6.1 财务基础分析",
+      "implementation_type": "python_sql",
+      "module_path": "function.financial_analysis.CW000010",
+      "function_name": "CW000010",
+      "logic": "1.查询机构资料表（TQ_COMP_INFO），COMPNAME=用户入参公司名称，且ISVALID（是否有效）=1\\n若查得数据，获取COMPCODE（机构内码）\\n2.通过COMPCODE（机构内码）查询财务附注_一般增减变动（TQ_FIN_PRONOTESCOMCHG），筛选条件如下：\\n（1）取最新一期年报或半年报（中报）数据：REPORTDATETYPE（报告期类型）=4=年报(累计)或=2=中报(累计)，取REPORTYEAR（会计年度）最新的会计年度；\\n（2）ISVALID=1；\\n（3）REPORTTYPE=1（合并期末）；\\n（4）FNOTESDETTYPE=36=受限资产；\\n3. 若筛选后同一会计年度同一报告类型仍存在多条相同，若CURRENCY有CNY先取CURRENCY为CNY的，若CURRENCY相同（均为CNY或USD），则取ENTRYDATE（录入日期）&ENTRYTIME（录入时间）最新的一条；\\n4.根据以上筛选条件，取财务附注_一般增减变动表字段，字段单位为元或%或没有单位，字段映射见L列；\\n5.缺失值处理，若字段为空或null，则取值留空；计算值（标绿标黄），存在分母为0的情况，改字段留空不计算；",
+      "parameters": {
+        "company_name": {
+          "type": "str",
+          "required": true,
+          "description": "公司名称"
+        }
+      },
+      "return_type": "List[Dict]"
+    },
+    "CW000008": {
+      "code": "CW000008",
+      "name": "衍生财务指标（产品表）- 流动比率、速动比率等",
+      "description": "查询衍生财务指标数据，包括流动比率、速动比率、EBITDA利息覆盖倍数、现金短债比等",
+      "sheet_name": "6.1 财务基础分析",
+      "implementation_type": "python_sql",
+      "module_path": "function.financial_analysis.CW000008",
+      "function_name": "CW000008",
+      "logic": "1.查询机构资料表（TQ_COMP_INFO），COMPNAME=用户入参公司名称，且ISVALID（是否有效）=1\\n若查得数据，获取COMPCODE（机构内码）\\n2.通过COMPCODE（机构内码）查询衍生财务指标（TQ_FIN_PROINDICDATA），筛选条件如下：\\n（1）取近3年的年报以及最新一期半年报数据：\\n- 情况一：若现在是第N年4-7月份，则REPORTYEAR（会计年度）取第N-1年、N-2年、N-3年、N-4年，REPORTDATETYPE（报告期类型）=4=年报(累计)；若取不到N-1年的年报，则取值同情况三；\\n- 情况二：若现在是第N年8月份及以后，则REPORTYEAR（会计年度）取第N-1年、N-2年、N-3年、N-4年，REPORTDATETYPE（报告期类型）=4=年报(累计)，及第N年的半年报，即REPORTYEAR（会计年度）=N，REPORTDATETYPE（报告期类型）=2=中报(累计)；\\n- 情况三：若现在是第N年1-3月份，则REPORTYEAR（会计年度）取第N-2年、N-3年、N-4年、N-5年，REPORTDATETYPE（报告期类型）=4=年报(累计)，及第N-1年的半年报，即REPORTYEAR（会计年度）=N-1，REPORTDATETYPE（报告期类型）=2=中报(累计)；\\n（2）ISVALID=1；\\n（3）REPORTTYPE=3（合并期末_调整）；\\n3. 若筛选后同一会计年度同一报告类型仍存在多条数据，若CURRENCY有CNY先取CURRENCY为CNY的，若CURRENCY相同（均为CNY或USD），则取ENTRYDATE（录入日期）&ENTRYTIME（录入时间）最新的一条；\\n4.根据以上筛选条件，取衍生字段，字段单位为元或%，字段映射见L列；\\n5.缺失值处理，若字段为空或null，则取值留空；计算值（标绿标黄），存在分母为0的情况，改字段留空不计算；",
+      "parameters": {
+        "company_name": {
+          "type": "str",
+          "required": true,
+          "description": "公司名称"
+        }
+      },
+      "return_type": "List[Dict]"
+    },
+    "CW000003": {
+      "code": "CW000003",
+      "name": "一般企业资产负债表(新准则产品表)",
+      "description": "查询一般企业资产负债表数据，包括近3年年报和最新一期半年报",
+      "sheet_name": "6.1 财务基础分析",
+      "implementation_type": "python_sql",
+      "module_path": "function.financial_analysis.CW000003",
+      "function_name": "CW000003",
+      "logic": "1.查询机构资料表（TQ_COMP_INFO），COMPNAME=用户入参公司名称，且ISVALID（是否有效）=1\\n若查得数据，获取COMPCODE（机构内码）\\n2.通过COMPCODE（机构内码）查询一般企业资产负债表（TQ_FIN_PROBALSHEETNEW），筛选条件如下：\\n（1）取近3年的年报以及最新一期半年报数据：\\n- 情况一：若现在是第N年4-7月份，则REPORTYEAR（会计年度）取第N-1年、N-2年、N-3年、N-4年，REPORTDATETYPE（报告期类型）=4=年报(累计)；若取不到N-1年的年报，则取值同情况三；\\n- 情况二：若现在是第N年8月份及以后，则REPORTYEAR（会计年度）取第N-1年、N-2年、N-3年、N-4年，REPORTDATETYPE（报告期类型）=4=年报(累计)，及第N年的半年报，即REPORTYEAR（会计年度）=N，REPORTDATETYPE（报告期类型）=2=中报(累计)；\\n- 情况三：若现在是第N年1-3月份，则REPORTYEAR（会计年度）取第N-2年、N-3年、N-4年、N-5年，REPORTDATETYPE（报告期类型）=4=年报(累计)，及第N-1年的半年报，即REPORTYEAR（会计年度）=N-1，REPORTDATETYPE（报告期类型）=2=中报(累计)；\\n（2）ISVALID=1；\\n（3）REPORTTYPE=3（合并期末_调整）；\\n3. 若筛选后同一会计年度同一报告类型仍存在多条数据，若CURRENCY有CNY先取CURRENCY为CNY的，若CURRENCY相同（均为CNY或USD），则取ENTRYDATE（录入日期）&ENTRYTIME（录入时间）最新的一条；\\n4.根据以上筛选条件，取资产负债表字段，字段单位为元或%或次或天，字段映射见L列；\\n5.缺失值处理，若字段为空或null，则取值留空；计算值（标绿标黄），存在分母为0的情况，改字段留空不计算；",
+      "parameters": {
+        "company_name": {
+          "type": "str",
+          "required": true,
+          "description": "公司名称"
+        }
+      },
+      "return_type": "List[Dict]"
+    },
+    "CW000009": {
+      "code": "CW000009",
+      "name": "衍生财务指标（产品表）- 资产负债率等",
+      "description": "查询衍生财务指标数据，包括资产负债率等",
+      "sheet_name": "6.1 财务基础分析",
+      "implementation_type": "python_sql",
+      "module_path": "function.financial_analysis.CW000009",
+      "function_name": "CW000009",
+      "logic": "1.查询机构资料表（TQ_COMP_INFO），COMPNAME=用户入参公司名称，且ISVALID（是否有效）=1\\n若查得数据，获取COMPCODE（机构内码）\\n2.通过COMPCODE（机构内码）查询衍生财务指标（TQ_FIN_PROINDICDATA），筛选条件如下：\\n（1）取近3年的年报以及最新一期半年报数据：\\n- 情况一：若现在是第N年4-7月份，则REPORTYEAR（会计年度）取第N-1年、N-2年、N-3年、N-4年，REPORTDATETYPE（报告期类型）=4=年报(累计)；若取不到N-1年的年报，则取值同情况三；\\n- 情况二：若现在是第N年8月份及以后，则REPORTYEAR（会计年度）取第N-1年、N-2年、N-3年、N-4年，REPORTDATETYPE（报告期类型）=4=年报(累计)，及第N年的半年报，即REPORTYEAR（会计年度）=N，REPORTDATETYPE（报告期类型）=2=中报(累计)；\\n- 情况三：若现在是第N年1-3月份，则REPORTYEAR（会计年度）取第N-2年、N-3年、N-4年、N-5年，REPORTDATETYPE（报告期类型）=4=年报(累计)，及第N-1年的半年报，即REPORTYEAR（会计年度）=N-1，REPORTDATETYPE（报告期类型）=2=中报(累计)；\\n（2）ISVALID=1；\\n（3）REPORTTYPE=3（合并期末_调整）；\\n3. 若筛选后同一会计年度同一报告类型仍存在多条数据，若CURRENCY有CNY先取CURRENCY为CNY的，若CURRENCY相同（均为CNY或USD），则取ENTRYDATE（录入日期）&ENTRYTIME（录入时间）最新的一条；\\n4.根据以上筛选条件，取衍生字段，字段单位为元或%，字段映射见L列；\\n5.缺失值处理，若字段为空或null，则取值留空；计算值（标绿标黄），存在分母为0的情况，改字段留空不计算；",
+      "parameters": {
+        "company_name": {
+          "type": "str",
+          "required": true,
+          "description": "公司名称"
+        }
+      },
+      "return_type": "List[Dict]"
+    },
+    "CW000011": {
+      "code": "CW000011",
+      "name": "跨表计算",
+      "description": "跨表计算经营性业务利润，需要从利润表和资产负债表等多个表获取数据",
+      "sheet_name": "6.1 财务基础分析",
+      "implementation_type": "python_sql",
+      "module_path": "function.financial_analysis.CW000011",
+      "function_name": "CW000011",
+      "logic": "跨表计算\\n缺失值处理，若字段为空或null，则取值留空；计算值（标绿标黄），存在分母为0的情况，改字段留空不计算；",
+      "parameters": {
+        "company_name": {
+          "type": "str",
+          "required": true,
+          "description": "公司名称"
+        }
+      },
+      "return_type": "List[Dict]"
+    },
+    "CW000006": {
+      "code": "CW000006",
+      "name": "公告目录文件表",
+      "description": "查询公告目录文件，获取年报和半年报的PDF链接，用于后续解析非经常性损益调整项",
+      "sheet_name": "6.1 财务基础分析",
+      "implementation_type": "python_sql",
+      "module_path": "function.financial_analysis.CW000006",
+      "function_name": "CW000006",
+      "logic": "（1）查询企业是否上市\\n用户入参公司名称，通过公司名称查询公司是否上市\\n查询机构资料表（TQ_COMP_INFO），COMPNAME=用户入参公司名称，且ISVALID（是否有效）=1\\n若查得数据，获取COMPCODE（机构内码）&ISLIST（是否上市）\\n若ISLIST=1，则公司为上市公司，需要查询股票年报\\n若未查到或ISLIST=0，则公司为非上市公司，需要尝试查询债券年报\\n（2）股票公告获取\\n若ISLIST=1，则公司为上市公司，需要查询股票年报\\n通过COMPCODE（机构内码）查询公告信息(TQ_SK_ANNOUNCEMT)，ANNTYPE（全文类型）=008（年报） or 021（半年报），且ISVALID（是否有效）=1，取DECLAREDATE（公告日期）取近3年的（N-1、N-2、N-3，参考取数的三种情况）+最近1年的半年报，若存在多条取ENTRYDATE（录入日期）&ENTRYTIME（录入时间）最新的一条\\n获取ANNOUNCEMTID（公告ID）\\n关联查询公告目录文件表（TQ_OA_ANNTFILE）的RELAID（对应编码）字段\\n通过ANNOUNCEMTID（公告ID）=RELAID（对应编码）且ISVALID=1，获取对应的FILELINK（路径相对目录）\\n下载或调用附件：使用域名链接获取公告原文：https：//hwfile.finchina.com/MRGG/拼接【TQ_OA_ANNTFILE公告目录文件表】中的【FILELINK路径】\\n样例：https://hwfile.finchina.com/MRGG/ZJHSBG/2025/2025-10/2025-10-21/11522006.pdf\\n(PS：TQ_OA_ANNTFILE表中的FILELINK反斜杠需要替换为正斜杠)\\n（3）债券公告获取\\n若未查到或ISLIST=0，则公司为非上市公司，需要尝试查询债券年报\\n查询债券当事人（TQ_BD_PARTY），PARTYNAME=用户入参公司名称，且PARTYCODE=25 or 10，且ISVALID（是否有效）=1，获取SECURITYID\\n会存在多条SECURITYID，可以都进行获取\\n通过SECURITYID关联债券公告新分类表（TQ_BD_NEWANNTTYPE），TYPESC=104004（年报）or 104003（中报），且ISVALID=1，去DECLAREDATE（公告日期）取近3年的（N-1、N-2、N-3）+最近1年的中报，若存在多条取ENTRYDATE（录入日期）&ENTRYTIME（录入时间）最新的一条\\n获取ANNOUNCEMTID（公告分类编码）\\n关联查询公告目录文件表（ODS_TQ_OA_ANNTFILE_FCDB）的RELAID（对应编码）字段\\n通过ANNOUNCEMTID（公告分类编码）=RELAID（对应编码）且ISVALID=1，获取对应的FILELINK（路径相对目录）\\n下载或调用附件：使用域名链接获取公告原文：https：//hwfile.finchina.com/MRGG/拼接【TQ_OA_ANNTFILE公告目录文件表】中的【FILELINK路径】\\n样例：https://hwfile.finchina.com/MRGG/ZJHSBG/2025/2025-10/2025-10-21/11522006.pdf(PS：TQ_OA_ANNTFILE表中的FILELINK反斜杠需要替换为正斜杠)",
+      "parameters": {
+        "company_name": {
+          "type": "str",
+          "required": true,
+          "description": "公司名称"
+        }
+      },
+      "return_type": "List[Dict]"
+    },
+    "CW000004": {
+      "code": "CW000004",
+      "name": "一般企业资产负债表(新准则产品表) - 资产相关字段",
+      "description": "查询一般企业资产负债表数据（资产相关字段），包括近3年年报和最新一期半年报",
+      "sheet_name": "6.1 财务基础分析",
+      "implementation_type": "python_sql",
+      "module_path": "function.financial_analysis.CW000004",
+      "function_name": "CW000004",
+      "logic": "1.查询机构资料表（TQ_COMP_INFO），COMPNAME=用户入参公司名称，且ISVALID（是否有效）=1\\n若查得数据，获取COMPCODE（机构内码）\\n2.通过COMPCODE（机构内码）查询一般企业资产负债表（TQ_FIN_PROBALSHEETNEW），筛选条件如下：\\n（1）取近3年的年报以及最新一期半年报数据：\\n- 情况一：若现在是第N年4-7月份，则REPORTYEAR（会计年度）取第N-1年、N-2年、N-3年、N-4年，REPORTDATETYPE（报告期类型）=4=年报(累计)；若取不到N-1年的年报，则取值同情况三；\\n- 情况二：若现在是第N年8月份及以后，则REPORTYEAR（会计年度）取第N-1年、N-2年、N-3年、N-4年，REPORTDATETYPE（报告期类型）=4=年报(累计)，及第N年的半年报，即REPORTYEAR（会计年度）=N，REPORTDATETYPE（报告期类型）=2=中报(累计)；\\n- 情况三：若现在是第N年1-3月份，则REPORTYEAR（会计年度）取第N-2年、N-3年、N-4年、N-5年，REPORTDATETYPE（报告期类型）=4=年报(累计)，及第N-1年的半年报，即REPORTYEAR（会计年度）=N-1，REPORTDATETYPE（报告期类型）=2=中报(累计)；\\n（2）ISVALID=1；\\n（3）REPORTTYPE=3（合并期末_调整）；\\n3. 若筛选后同一会计年度同一报告类型仍存在多条数据，若CURRENCY有CNY先取CURRENCY为CNY的，若CURRENCY相同（均为CNY或USD），则取ENTRYDATE（录入日期）&ENTRYTIME（录入时间）最新的一条；\\n4.根据以上筛选条件，取资产负债表字段，字段单位为元或%或次或天，字段映射见L列；\\n5.缺失值处理，若字段为空或null，则取值留空；计算值（标绿标黄），存在分母为0的情况，改字段留空不计算；",
+      "parameters": {
+        "company_name": {
+          "type": "str",
+          "required": true,
+          "description": "公司名称"
+        }
+      },
+      "return_type": "List[Dict]"
+    },
+    "QD000001": {
+      "code": "QD000001",
+      "name": "前十大股东名册",
+      "description": "查询指定公司在最新一期报告期下的A股股东名单明细，并按持股比例从高到低排序输出",
+      "sheet_name": "企业概述",
+      "implementation_type": "python_sql",
+      "module_path": "function.equity.QD000001",
+      "function_name": "QD000001",
+      "parameters": {
+        "company_name": {
+          "type": "str",
+          "required": true,
+          "description": "公司名称"
+        }
+      },
+      "return_type": "List[Dict]",
+      "logic": "1.锁定目标公司：在公司基础信息表中，用公司全称匹配，且只取有效记录（ISVALID=1），拿到该公司的内部编码COMPCODE和公司名称COMPNAME\\n2.找到该公司股东数据的最新报告期：在股东表中，筛选该公司（按COMPCODE）且有效记录（ISVALID=1），取该公司所有股东记录的ENDDATE最大值，作为\"最新报告期/最新截止日期\"\\n3.基于最新报告期提取股东明细：从股东表中取出该公司在\"最新截止日期\"的所有股东记录（同样ISVALID=1），并输出以下字段：信息发布日期PUBLISHDATE、报告期截止日期ENDDATE、股东名称SHHOLDERNAME、股东代码SHHOLDERCODE、持股数量HOLDERAMT、持股比例HOLDERRTO、股东股权性质SHHOLDERNATURE、股东机构类型SHHOLDERTYPE、股东排名RANK、数据来源DATASOURCE\\n同时在结果里补充：市场类型固定为\"CN\"、公司ID与公司名称\\n4.输出排序：按持股比例HOLDERRTO从高到低排序"
+    },
+    "QD000002": {
+      "code": "QD000002",
+      "name": "股权抵制押",
+      "description": "查询目标公司及其合并范围内子公司的股权质押信息，并标注主体范围",
+      "sheet_name": "企业概述",
+      "implementation_type": "python_sql",
+      "module_path": "function.equity.QD000002",
+      "function_name": "QD000002",
+      "parameters": {
+        "company_name": {
+          "type": "str",
+          "required": true,
+          "description": "公司名称"
+        }
+      },
+      "return_type": "List[Dict]",
+      "logic": "1.先拿到目标公司合并范围内子公司清单（或集团成员清单）：通过tq_group_member_lc表查询，其中SITCODE或SITCODE2为目标公司代码，获取所有集团成员\\n2.对每个主体循环跑同一套目标公司地址押的逻辑：\\n   - 对目标公司本身和每个子公司，通过COMPCODE查询tq_oa_stcode或tq_sk_basicinfo表获取SECODE\\n   - 通过SECODE查询tq_comp_srpledge表获取股权质押信息\\n   - 输出质押相关字段：公告日期、证券代码、证券简称、股东代码、股东名称、质押方、质押股数、占持股比、占总股本比、质押日收盘价、预警线、平仓线、质押日期、解押日期等\\n3.最终汇总时加一列\"主体范围\"（本公司/并表子公司/其他）：\\n   - 目标公司标记为\"本公司\"\\n   - 持股比例>=50%或MEMBERTYPE=1的成员标记为\"并表子公司\"\\n   - 其他成员标记为\"其他\""
+    },
+    "GD000001": {
+      "code": "GD000001",
+      "name": "第一大一致行动组",
+      "description": "在目标公司最新一期股东快照中，识别并输出是否存在一致行动组；若存在，则进一步输出每个一致行动组的成员列表与合并持股比例，并提供组内成员的明细证据字段",
+      "sheet_name": "股权",
+      "implementation_type": "python_sql",
+      "module_path": "function.equity.GD000001",
+      "function_name": "GD000001",
+      "parameters": {
+        "company_name": {
+          "type": "str",
+          "required": true,
+          "description": "公司名称"
+        }
+      },
+      "return_type": "List[Dict]",
+      "logic": "Step 0: 锁定目标公司与最新一期股东快照\\n- 在公司基础表中，按公司全称精确匹配目标公司，获取内部编码COMPCODE\\n- 在股东快照表中，针对该公司取ENDDATE最大值，作为最新一期股东快照的截止日期\\n- 后续所有一致行动判断与汇总，均仅在该最新ENDDATE的快照范围内进行\\n\\nStep 1: 判断目标公司是否存在一致行动组\\n- 在股东快照表中筛选ACTCONCERTGROUP非空的记录，并按ACTCONCERTGROUP分组\\n- 对每个分组计算成员数量和组内持股比例合计\\n- 只要存在任意分组member_cnt >= 2，即可判定为存在一致行动组\\n\\nStep 2: 输出每个一致行动组是谁+合并持股多少（组层摘要）\\n- 对所有有效一致行动组（成员数 >= 2），输出组级别汇总信息\\n- 计算成员数、合并持股比例、成员列表（按持股比例从高到低拼接）\\n\\nStep 3: 输出一致行动组成员明细（逐条证据）\\n- 将Step 2的组级摘要进一步拆解为成员级别的明细证据\\n- 输出每个组内成员的完整信息，包括组号、股东排名、股东名称/代码、持股比例/数量、关系说明字段等"
+    },
+    "GQ000001": {
+      "code": "GQ000001",
+      "name": "股权抵押风险",
+      "description": "查询目标公司当前仍然有效的股权质押明细记录（仅保留\"质押中\"状态），并输出质押数量、比例、预警/平仓线、起止日期等字段，用于后续计算股权质押风险指标",
+      "sheet_name": "股权",
+      "implementation_type": "sql",
+      "module_path": "function.equity.GQ000001",
+      "function_name": "GQ000001",
+      "parameters": {
+        "company_name": {
+          "type": "str",
+          "required": true,
+          "description": "公司名称"
+        }
+      },
+      "return_type": "List[Dict]",
+      "logic": "1.锁定目标公司上下文（用于关联质押表）：\\n   - 在公司信息表中，用公司全称匹配目标公司，仅保留有效记录（ISVALID = 1）\\n   - 通过股票基础信息表，将目标公司COMPCODE映射为证券代码标识SECODE（股权质押表以SECODE作为关联键）\\n   - 输出公司上下文信息：SECODE、公司名称\\n\\n2.提取质押流水明细：\\n   - 在股权质押流水表中筛选对应目标公司的SECODE\\n   - 记录有效（ISVALID = 1）\\n   - 仅保留仍在质押中的记录：UNFREEZEDATE为空，或UNFREEZEDATE晚于当前日期\\n   - 输出字段包括：股东名称（出质人）、质押方/质权人机构名称、质押数量（万股）、占持股比例（%）、占总股本比例（%）、预警线（元）、平仓线（元）、质押起始日、解押/到期日、当前状态（加工字段：解押日为空或晚于今天→质押中，否则→已解押）\\n   - 按质押起始日倒序排列，优先展示最新质押记录"
+    },
+    "GQ000002": {
+      "code": "GQ000002",
+      "name": "股权冻结风险",
+      "description": "查询目标公司当前仍处于未解冻状态的股权冻结明细，并排除\"主动质押\"类冻结，重点聚焦可能带来司法风险或轮候风险的冻结事件，用于判断公司股权冻结风险暴露情况",
+      "sheet_name": "股权",
+      "implementation_type": "sql",
+      "module_path": "function.equity.GQ000002",
+      "function_name": "GQ000002",
+      "parameters": {
+        "company_name": {
+          "type": "str",
+          "required": true,
+          "description": "公司名称"
+        }
+      },
+      "return_type": "List[Dict]",
+      "logic": "1.锁定目标公司：在公司基础信息表中，按公司全称COMPNAME精确匹配目标公司，仅保留有效记录（ISVALID = 1），获取目标公司的内部编码COMPCODE，用于后续关联股权冻结明细表\\n\\n2.从股权冻结明细表提取\"高风险冻结记录\"：在股权冻结表中，按COMPCODE匹配目标公司，仅保留有效记录（ISVALID = 1）。过滤条件包括两类：\\n（1）时效过滤：仅保留当前仍未解冻的记录（解冻日期为空，或解冻日期晚于当前日期）\\n（2）类型过滤：排除主动质押类冻结（FROZENRSNTYPE <> '1'），仅保留更偏被动风险的冻结类型，如司法冻结、轮候冻结、质押式回购等\\n\\n3.关联公告日期表获取最新公告日期\\n\\n4.输出字段包括：被冻结股东名称、冻结数量（万股）、占其持股比例（%）、冻结类型（由FROZENRSNTYPE枚举翻译：2→司法冻结、4→轮候冻结、3→质押式回购、其他→其他/未分类）、执行机关、冻结原因详情、冻结起始日、解冻日期、冻结期限、公告日期\\n\\n5.按冻结起始日倒序排列，优先展示最新发生的冻结事件"
+    }
+  }
+}
